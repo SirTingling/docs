@@ -627,6 +627,8 @@ The dashboard admits traffic from the `ingress-nginx` namespace, from pods label
 
 The `sentinel-service` NetworkPolicy admits the dashboard's pods and the gateway on port 50051 and refuses other pods. That isolation holds only on a CNI that enforces NetworkPolicy, such as Calico or Cilium. Flannel does not enforce it: on a flannel cluster every pod in the namespace can call `sentinel-service`, and the check in the install steps prints a WARNING that says so. The scanner returns findings only for content the caller sends and reads no stored data, but to isolate it, use a CNI that enforces NetworkPolicy and keep the `sentinel-service` policy on.
 
+With `takumo-onprem` 0.1.8 or later, Brain's Redis and Qdrant are isolated the same way: Brain's Redis admits `brain-query` and `brain-pattern` on 6379, and Qdrant admits `brain-query` and `brain-embedding` on 6333 and 6334. `brain-redis.networkPolicy.allowCloud` also admits the dashboard's pods, and `qdrant.networkPolicy.allowMonitoringNamespace` admits the namespace named `monitoring` on 6333. Both are off by default. See [The NetworkPolicy check](/deployment/install#the-networkpolicy-check), which also lists the Cilium versions these policies are tested on.
+
 On a Linkerd-meshed install you can also restrict the gRPC port to named ServiceAccounts with `linkerdAuthz`; `values-onprem.yaml` in the `sentinel-service` chart shows the block, and `cloud-sa` is the dashboard's ServiceAccount. The check tests NetworkPolicy only. With `linkerdAuthz` on, the mesh proxy accepts the connection, so the check prints the WARNING even though authorization refuses the call.
 
 ### The image pull is denied
