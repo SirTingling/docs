@@ -520,7 +520,7 @@ Stream Ingest applies the stream schema in an init container before it starts. I
 
 If you applied the stream SQL by hand before, the init container records the versions it finds as adopted and does not run them again.
 
-Upgrading from `takumo-onprem` 0.1.8 with the stream stack on? Run the upgrade with `install.sh` from 0.1.10 or later, as in [Upgrade with the stream stack on](#upgrade-with-the-stream-stack-on).
+Upgrading from `takumo-onprem` 0.1.8 or earlier with the stream stack on? Run the upgrade with `install.sh` from 0.1.10 or later, as in [Upgrade with the stream stack on](#upgrade-with-the-stream-stack-on).
 
 #### See the init containers wait
 
@@ -540,7 +540,8 @@ kubectl logs -n takumo <stream-router-pod> -c wait-schema
 | Log event | What it means |
 |-----------|---------------|
 | `stream.schema.ready` (ingest) | The schema is in place. The init container exits and Stream Ingest starts |
-| `stream.schema.failed` (ingest) | A version failed and was rolled back, or the database could not be reached. The line carries the `sqlstate`. The pod stays in `Init:` and Kubernetes retries the container |
+| `stream.schema.failed` (ingest) | A version failed and was rolled back, or the database could not be reached. The line carries the `sqlstate`, or `reason` `connect` when the connection failed. The pod stays in `Init:` and Kubernetes retries the container |
+| `stream.schema.wait_done` (router) | The schema is complete. The init container exits and Stream Router starts |
 | `stream.schema.waiting` (router) | The schema is not complete yet. It repeats every 30 seconds and lists what is `missing` |
 | `stream.schema.wait_timeout` (router) | The wait ran out after 600 seconds, or the `takumo-stream-router.schema.waitInit.timeoutSeconds` you set. The container exits with an error and Kubernetes retries it |
 
@@ -550,32 +551,41 @@ The router waits for Stream Ingest. If `stream.schema.waiting` repeats, read the
 
 The runner applies each version in its own transaction under a database lock, so a failed version leaves nothing half applied. Fix the cause, then let Kubernetes retry, or delete the pod to retry at once with `kubectl delete pod -n takumo <stream-ingest-pod>`.
 
-- **`permission denied for database` (sqlstate `42501`).** The stream role lacks CREATE on the database. Connect to the stream database with `psql` as a user that can grant it, from a pod that can reach your database, then run:
+- **`stream schema database error (sqlstate 42501)`.** The stream role lacks a privilege. Connect to the stream database with `psql` as a user that can grant it, from a pod that can reach your database. If the `stream` schema does not exist yet, the role lacks CREATE on the database:
 
   ```sql
   GRANT CREATE ON DATABASE <stream-database> TO <stream-role>;
   ```
 
-- **`stream schema is ambiguous: V... is present but V... is not; no DDL was run`.** The runner found a later version's objects without an earlier version's, which usually means the SQL was applied by hand and partly. It changed nothing. Do not edit `stream.stream_migrations`. Collect the output of these two commands from `psql` and send it to [support@takumo.io](mailto:support@takumo.io):
+  If the `stream` schema already exists and another role owns it, that grant does not help: the role cannot create `stream.stream_migrations`, and it cannot alter tables it does not own. Make the stream role the owner of the schema and of every table in it. List the tables with `\dt stream.*`, then run:
+
+  ```sql
+  ALTER SCHEMA stream OWNER TO <stream-role>;
+  ALTER TABLE stream.<table> OWNER TO <stream-role>;
+  ```
+
+  Run the second statement once for each table.
+
+- **`stream schema is ambiguous: V... is present but V... is not; no DDL was run`.** The runner found a later version's objects without an earlier version's, which usually means the SQL was applied by hand and partly. It changed nothing. Do not edit `stream.stream_migrations`. Collect the output of these two commands from `psql` and send it to [support@takumo.io](mailto:support@takumo.io). If `stream.stream_migrations` does not exist, the `SELECT` fails: send the `\d` output only.
 
   ```sql
   SELECT version, name, outcome FROM stream.stream_migrations ORDER BY version;
   \d stream.*
   ```
 
-- **`reason` of `connect`, or a `sqlstate` of `io` or `pool_timeout`.** The init container could not reach the database. Check the `database-url-direct` value in `stream-ingest-database` and that the database accepts connections from the cluster. The stream NetworkPolicies allow egress to port 5432.
+- **`reason` `connect` with no `sqlstate`, or a `sqlstate` of `io` or `pool_timeout`.** The init container could not reach the database. Check the `database-url-direct` value in `stream-ingest-database` and that the database accepts connections from the cluster. The stream NetworkPolicies allow egress to port 5432.
 
 - **Any other `sqlstate`.** Send the log line to [support@takumo.io](mailto:support@takumo.io) with the output of the `SELECT` above.
 
 ### Upgrade with the stream stack on
 
-From `takumo-onprem` 0.1.9, `takumo-stream-nats` no longer puts version labels on its volumeClaimTemplates. Kubernetes does not allow a StatefulSet's volumeClaimTemplates to change, so `helm upgrade` from 0.1.8 stops with `updates to statefulset spec ... are forbidden`.
+From `takumo-onprem` 0.1.9, `takumo-stream-nats` no longer puts version labels on its volumeClaimTemplates. Kubernetes does not allow a StatefulSet's volumeClaimTemplates to change, so `helm upgrade` from 0.1.8 or earlier stops with `updates to statefulset spec ... are forbidden`.
 
-Run the upgrade with `install.sh` from 0.1.10 or later: pull the 0.1.10 chart and run the same `install.sh install` command you used to install. Before it upgrades the chart, `install.sh` compares the live `takumo-stream-nats` StatefulSet with the new chart. If the volumeClaimTemplates differ only in their labels, it runs `kubectl delete sts takumo-stream-nats --cascade=orphan`, which deletes the StatefulSet object and nothing else. The NATS pod and its volume stay with the messages in them, and Helm creates the StatefulSet again and adopts both.
+Run the upgrade with `install.sh` from 0.1.10 or later: pull the 0.1.10 chart (an air-gapped install gets 0.1.10 from the bundle, not from `helm pull`) and run the same `install.sh install` command you used to install. Before it upgrades the chart, `install.sh` compares the live `takumo-stream-nats` StatefulSet with the new chart. If the volumeClaimTemplates differ only in their labels, it runs `kubectl delete sts takumo-stream-nats --cascade=orphan`, which deletes the StatefulSet object and nothing else. The NATS volumes stay with the messages in them. Helm creates the StatefulSet again, and its rolling update replaces the three NATS pods once, so run the upgrade in a quiet window.
 
 `install.sh` stops with an error if anything else differs, such as the volume size, the access mode or the storage class, because the existing volume would not follow the change. Keep your old `takumo-stream-nats.persistence` values. It does nothing on a fresh install, with the stream stack off, or when the templates already match.
 
-If you upgrade with `helm upgrade` instead, delete the StatefulSet first with `kubectl delete sts takumo-stream-nats -n takumo --cascade=orphan`. A 0.1.8 install with the stream stack on goes straight to 0.1.10.
+If you upgrade with `helm upgrade` instead, delete the StatefulSet first with `kubectl delete sts takumo-stream-nats -n takumo --cascade=orphan`. A 0.1.8 or earlier install with the stream stack on goes straight to 0.1.10.
 
 <CardGroup cols={2}>
   <Card title="On-Prem Licensing" icon="key" href="/deployment/onprem-licensing">

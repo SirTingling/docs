@@ -7,10 +7,10 @@ icon: "clock"
 # Changelog
 
 <AccordionGroup>
-  <Accordion title="takumo-onprem 0.1.10: Vault and stream NetworkPolicies, stream schema">
+  <Accordion title="takumo-onprem v0.1.10: Vault and stream NetworkPolicies">
     The on-prem chart installs in any namespace on a CNI that enforces NetworkPolicy, and Stream Ingest applies its own schema. The chart defaults name Cloud 0.3.7 and Aegis Shield images 0.3.3.
 
-    - The vault admits only named callers: the gateway coordinator and the gateway on 50053, and the `monitoring` namespace on 8080 when the ServiceMonitor is on. See [The NetworkPolicy check](/deployment/install#the-networkpolicy-check)
+    - The vault admits only named callers: the coordinator and the gateway on 50053, and the `monitoring` namespace on 8080 when the ServiceMonitor is on. See [The NetworkPolicy check](/deployment/install#the-networkpolicy-check)
     - The Stream Ingest and Stream Router NetworkPolicies follow the release namespace instead of a namespace named `takumo`
     - Stream Ingest applies the stream schema in an init container, and Stream Router waits for it in another. The stream role needs CREATE on the stream database. See [The stream schema](/deployment/install#the-stream-schema)
     - The Brain pattern approve route checks the organization (Cloud 0.3.7)
@@ -19,10 +19,10 @@ icon: "clock"
     - `install.sh install` handles the NATS StatefulSet change from 0.1.9 by itself. See [Upgrade with the stream stack on](/deployment/install#upgrade-with-the-stream-stack-on)
   </Accordion>
 
-  <Accordion title="takumo-onprem 0.1.9: NATS volume labels">
-    `takumo-stream-nats` 0.1.2 no longer puts version labels on its volumeClaimTemplates, so a chart version bump stops changing them. Gateway Coordinator chart 0.1.17.
+  <Accordion title="takumo-onprem v0.1.9: NATS volume labels">
+    `takumo-stream-nats` 0.1.2 no longer puts version labels on its volumeClaimTemplates, so a chart version bump stops changing them. the coordinator chart 0.1.17.
 
-    - `helm upgrade` from 0.1.8 with the stream stack on is refused with `updates to statefulset spec ... are forbidden`. Upgrade a 0.1.8 install with the stream stack on straight to 0.1.10, with `install.sh`. See [Upgrade with the stream stack on](/deployment/install#upgrade-with-the-stream-stack-on)
+    - `helm upgrade` from 0.1.8 or earlier with the stream stack on is refused with `updates to statefulset spec ... are forbidden`. Upgrade a 0.1.8 or earlier install with the stream stack on straight to 0.1.10, with `install.sh`. See [Upgrade with the stream stack on](/deployment/install#upgrade-with-the-stream-stack-on)
   </Accordion>
 
   <Accordion title="v1.5.0: Plan limits match what Takumo enforces">
