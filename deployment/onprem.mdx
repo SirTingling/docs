@@ -397,7 +397,7 @@ The coordinator needs:
 
 Both services create NetworkPolicy resources by default (`networkPolicy.enabled: true`).
 
-<Warning>The gateway's NetworkPolicy allows egress on ports 53 and 443, and to the coordinator pods on 9090 and 8080 in the namespace named `<namespace>`. It has no rule for the gateway's own Redis on 6379. If your CNI enforces NetworkPolicy, the gateway cannot reach that Redis. Add a NetworkPolicy that allows egress from the gateway pods to it, or install the gateway with `--set networkPolicy.enabled=false` and apply your own. If the coordinator runs in another namespace, do the same for 9090 and 8080.</Warning>
+<Warning>The gateway's NetworkPolicy allows egress on ports 53 and 443, and to the coordinator pods on 9090 and 8080. On `aegis-shield` 0.3.5 to 0.3.7 it has no rule for the gateway's own Redis on 6379 and it also selects the Redis pod, so on a CNI that enforces NetworkPolicy the gateway cannot reach that Redis. Its coordinator rule on those charts names the namespace `takumo`, whatever namespace you install in. From chart 0.3.8, `values-onprem.yaml` sets `networkPolicy.bundledRedis: true`, which lets the gateway reach its Redis on 6379 and lets the Redis admit it, and the coordinator rule names the release namespace. Install 0.3.8 or later with the overlay (use that `--version` in every `aegis-shield` command on this page), or install with `--set networkPolicy.enabled=false` and apply your own policy. Without the overlay, `bundledRedis` stays `false` and the Redis rule is missing on every chart. If the coordinator runs in another namespace, set `connector.coordinatorNamespace` to it.</Warning>
 
 ## Troubleshooting the self-hosted dashboard
 

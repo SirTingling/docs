@@ -330,6 +330,36 @@ WARNING: sentinel-service is reachable from any pod in takumo on port 50051. Eit
 
 Each verdict ends with the check pod's start time in UTC. The warning does not stop the install. See [Network policy](/deployment/self-hosted-dashboard#network-policy).
 
+The check covers `sentinel-service` only. With `takumo-onprem` 0.1.8 or later (pull it with `--version 0.1.8`), Brain's Redis and Qdrant have NetworkPolicies of their own. On a CNI that enforces NetworkPolicy they admit only the pods below, from the release namespace, and refuse every other pod:
+
+| Service | Admits | Flag |
+|---------|--------|------|
+| `brain-redis` on 6379 | `brain-query` and `brain-pattern` | `brain-redis.networkPolicy.allowCloud: true` also admits the dashboard's pods. It is `false` by default, because the dashboard does not use Brain's Redis in this chart |
+| `qdrant` on 6333 and 6334 | `brain-query` and `brain-embedding` | `qdrant.networkPolicy.allowMonitoringNamespace: true` also admits the namespace named `monitoring` on 6333, for a Prometheus scrape. It is `false` by default |
+
+Set a flag in `takumo-values.yaml`, for example:
+
+```yaml
+qdrant:
+  networkPolicy:
+    allowMonitoringNamespace: true
+```
+
+### Tested with Cilium
+
+The NetworkPolicies in `takumo-onprem` 0.1.8 are tested on Cilium 1.20.5 on Talos 1.14.5 and Kubernetes 1.37.1, with kube-proxy kept (`kubeProxyReplacement: "false"`) and the Talos values from Sidero's [Deploying Cilium](https://docs.siderolabs.com/kubernetes-guides/cni/deploying-cilium) guide.
+
+To move a running cluster to Cilium, start with `policyAuditMode: true` in the Cilium values. Cilium then reports each flow a policy would drop with the verdict `AUDIT` and drops nothing. When no flow your install needs is marked `AUDIT`, upgrade Cilium with `policyAuditMode: false` to enforce.
+
+The Cilium agents read `policyAuditMode` only when they start. After each change, in either direction, restart them:
+
+```bash
+kubectl -n kube-system rollout restart ds/cilium
+kubectl -n kube-system rollout status ds/cilium
+```
+
+Until the restart, the `cilium-config` ConfigMap shows the new value while the agents still use the old one.
+
 ## install.sh reference
 
 Every `FILE` flag takes a path, and `install.sh` never accepts a secret value. Every command takes `-n <namespace>` (default `takumo`). It exits 0 on success, 1 when it refuses or fails, and 2 for a usage error. `bash takumo-onprem/install.sh --help` prints the same list.
