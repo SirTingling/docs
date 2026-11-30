@@ -52,6 +52,9 @@ Join keys authenticate gateway instances with the coordinator. A gateway needs a
   <Step title="Create a new key">
     Click **Create join key** and give it a descriptive name (e.g., `production-cluster`, `staging-east`).
   </Step>
+  <Step title="Choose when it expires">
+    Pick **Never**, **In 30 days**, **In 90 days** or **In 1 year**. The default is **Never**.
+  </Step>
   <Step title="Copy the key">
     Copy the key immediately. It is shown exactly once.
   </Step>
@@ -68,7 +71,18 @@ Each join key shows:
 - **Prefix**: Visible identifier for recognition
 - **Environment**: Which environment this key is used in
 - **Last used**: When a gateway last authenticated with this key
+- **Gateways**: How many gateway instances registered with this key, for example "2 gateways"
+- **Last used by**: The instance ID of the gateway that registered with this key most recently. It reads **Not recorded** when the key was used before Takumo began recording this, and **Never used** when no gateway has used it
+- **Expires**: How long the key has left, for example "Expires in 12 days". An expired key is listed as **Expired**
 - **Created**: Creation timestamp
+
+The gateway count and Last used by read **Not available** when Takumo cannot load them. The rest of the page still shows.
+
+### Join key expiry
+
+From the moment a join key expires, the coordinator refuses to register a gateway with it, the same as for a revoked key. The refusal does not say whether the key is expired, revoked or unknown. A gateway that is already connected stays up until it reconnects.
+
+A refused gateway does not retry. It treats the refusal as permanent and runs standalone, so create a new key and restart the gateway with it. An expired key does not count toward your [plan limit](/dashboard/limits) and frees its name, like a revoked one.
 
 ### Revoking a Join Key
 

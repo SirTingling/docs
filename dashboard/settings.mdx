@@ -35,7 +35,9 @@ Move the Owner role to another member of your organization. When you transfer ow
 - You are demoted to Admin (level 80)
 - This is immediate and does not require confirmation from the new Owner
 
-Only the current Owner can initiate a transfer. You must select an existing member of the organization.
+The transfer is atomic. Both role changes happen together or neither does, so the organization never has two Owners or none. If anything fails, Takumo reports that nothing was changed.
+
+Only the current Owner can initiate a transfer. You must sign in within the last 15 minutes. If your sign-in is older, Takumo asks you to sign in again first. The target must be an active member who is not already an Owner. You can also start a transfer from the **Make owner** action on the [Team](/dashboard/team) page.
 
 <Steps>
   <Step title="Go to Settings > General">
