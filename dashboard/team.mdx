@@ -31,7 +31,7 @@ Each row shows:
 
 - **Name and email** with avatar
 - **Role** (Owner, Admin, Security Lead, Billing Admin, Member, Viewer)
-- **Status** (Active, Pending)
+- **Status** (Active, Pending, Expired)
 - **Last active** timestamp
 - **Scan count**: total scans attributed to this member, including scans made via API keys the member created
 
@@ -52,11 +52,32 @@ Scan counts are aggregated from `CreditUsage` records for `shield_scan`, `sentin
 Depending on your role, you can perform actions directly from the member table:
 
 - **Change role**: reassign a member's role (subject to anti-escalation rules)
-- **Remove member**: remove a member from the organization
-- **Resend invitation**: re-send the invite email for pending members
+- **Make owner**: hand the Owner role to this member. Only the Owner sees it. See [Transfer Ownership](/dashboard/settings#transfer-ownership)
+- **Remove member**: remove a member from the organization and choose what happens to what they created or connected
+- **Resend invitation**: send the invite email again, with a new expiry
 - **Revoke invitation**: cancel a pending invitation
 
 These actions use the same endpoints as **Settings > Members & Roles**.
+
+### Invitations
+
+When you invite someone, you choose how long the link lasts: 1, 7 or 30 days. The default is 7 days.
+
+An invitation that has run out stays in the table as **Expired** for 30 days, then drops off. It holds no seat. Choose **Resend** on it to send a new link with a new expiry. Resending takes a free seat, so it is refused when your plan has none. The old link stops working. Resending an invitation that is still pending keeps its link and only moves the expiry.
+
+The person you invite opens the link, signs in and clicks **Accept invitation**. Opening the link alone does not join them.
+
+### Removing a member
+
+**Remove member** lists the service account keys, deploy tokens, gateway join keys, install tokens and integrations the person created or connected. Choose what to do with each:
+
+| Choice | Result |
+|--------|--------|
+| **Keep** | The item stays in place with no active owner. This is the default |
+| **Revoke** | The item stops working. Not offered for integrations |
+| **Reassign** | An active member you pick takes it over. Not offered for install tokens |
+
+The person's personal API keys are always revoked. If any choice fails, the removal does not happen.
 
 ---
 
