@@ -8,7 +8,7 @@ The `takumo-onprem` chart installs the self-hosted stack as one Helm release: th
 
 This page is the way to install. The per-chart steps in [On-Premises](/deployment/onprem) and [Self-Hosted Dashboard](/deployment/self-hosted-dashboard) stay available for installs that need a chart on its own.
 
-<Note>Commands on this page use `takumo-onprem` chart 0.1.10 and the namespace `takumo`, which is the `install.sh` default. To use another namespace, add `-n <namespace>` to every `install.sh` command and use the same name in every `kubectl` command. From 0.1.10 the NetworkPolicies of the vault and the stream stack follow that namespace, so an install in another namespace works on a CNI that enforces NetworkPolicy. See [The NetworkPolicy check](#the-networkpolicy-check).</Note>
+<Note>Commands on this page use `takumo-onprem` chart 0.1.11 and the namespace `takumo`, which is the `install.sh` default. To use another namespace, add `-n <namespace>` to every `install.sh` command and use the same name in every `kubectl` command. From 0.1.10 the NetworkPolicies of the vault and the stream stack follow that namespace, so an install in another namespace works on a CNI that enforces NetworkPolicy. See [The NetworkPolicy check](#the-networkpolicy-check).</Note>
 
 ## Two ways to install
 
@@ -111,7 +111,7 @@ Each URL starts with `postgres://` or `postgresql://`. The `cloud` database also
 <Steps>
   <Step title="Download the chart">
     ```bash
-    helm pull takumo-onprem --repo https://charts.takumo.io --version 0.1.10 --untar
+    helm pull takumo-onprem --repo https://charts.takumo.io --version 0.1.11 --untar
     ```
 
     This creates the folder `./takumo-onprem`, with `install.sh` inside.
@@ -192,7 +192,7 @@ The first two commands run on a machine with internet access. Everything after t
     On the connected machine:
 
     ```bash
-    helm pull takumo-onprem --repo https://charts.takumo.io --version 0.1.10 --untar
+    helm pull takumo-onprem --repo https://charts.takumo.io --version 0.1.11 --untar
     ```
   </Step>
 

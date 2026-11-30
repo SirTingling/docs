@@ -7,6 +7,17 @@ icon: "clock"
 # Changelog
 
 <AccordionGroup>
+  <Accordion title="takumo-onprem v0.1.11: Gateway connections, join key expiry, invites">
+    The chart defaults name Cloud 0.3.8 and gateway coordinator `sha-a0397aa`. Upgrade them together: this coordinator reads columns that only the Cloud 0.3.8 migrations add, so with an older Cloud every gateway register is refused. If you install the charts one by one, upgrade Cloud first.
+
+    - When a coordinator stops without closing its connections, or a gateway registers again, the coordinator closes the stale connections within about a minute. The Gateway and Fleet pages stop showing gateways that are gone
+    - A join key can have an expiry of 30, 90 or 365 days, or never. The coordinator refuses expired, revoked and unknown keys with the same message. The Gateway settings page shows how many gateways use each key and the instance that last used it
+    - Plans cap active join keys: FREE 1, DEVELOPER 5, PRO 25, ENTERPRISE unlimited. Keys that already exist keep working over the cap
+    - Opening an invite link changes nothing until the invitee presses Accept. Invites last 1, 7 or 30 days, and an expired invite can be resent
+    - Ownership transfer asks for a fresh sign-in. Removing a member lets you keep, revoke or reassign the credentials they created
+    - The upgrade runs two migrations that only add columns. The Cloud and coordinator pods restart once
+  </Accordion>
+
   <Accordion title="takumo-onprem v0.1.10: Vault and stream NetworkPolicies">
     The on-prem chart installs in any namespace on a CNI that enforces NetworkPolicy, and Stream Ingest applies its own schema. The chart defaults name Cloud 0.3.7 and Aegis Shield images 0.3.3.
 
