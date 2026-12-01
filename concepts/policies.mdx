@@ -28,23 +28,27 @@ Four modes. Pick the one that matches your risk tolerance.
 
 ### Block
 
-The pull request check fails and Takumo posts a comment with the details. Use this for findings that must not merge.
+The pull request check fails and Takumo posts a comment that says the pull request is blocked and lists the policy and rule that matched, with the files and lines. Use this for findings that must not merge.
 
 A Block policy never passes a pull request that Takumo did not fully check. If Takumo hits an error or can't read the whole pull request, the check fails. See [When a check can't finish](#when-a-check-cant-finish).
 
 ### Warn
 
-The check passes and Takumo posts a comment with the details. On GitHub the check reports as neutral.
+The check passes and Takumo posts a comment that counts the warnings and lists them. The match is recorded as a violation.
+
+On GitHub the check reports as neutral. GitLab and Bitbucket have no neutral state, so the status shows as passed, which is the closest state the provider allows. Its description starts with "Warning:" and says how many warnings there are, for example "Warning: 2 policy warnings. The merge is not blocked."
 
 Use this for medium-severity findings where you want visibility without blocking work.
 
 ### Notify
 
-The check passes and Takumo posts a comment with the details.
+Takumo lists the matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation.
+
+The check summary reads "N matches listed (not enforced)". Notices appear on the GitHub check. On GitLab and Bitbucket the status description reads "matches listed (not enforced)".
 
 ### Monitor
 
-The check passes and Takumo posts a comment with the details.
+Monitor behaves the same as Notify. Takumo lists the matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation.
 
 Use this when rolling out a new policy. Watch what it matches before deciding whether to warn or block.
 
@@ -102,6 +106,18 @@ A check that did not finish is never reported as passed. You choose what it does
 If no Block policy applies to the pull request, the check is neutral in both settings. If Takumo can see a violation in the files it did read, the check fails in both settings.
 
 An org admin sets this on the **Policies** page, under **When a check can't finish**. It applies to every policy in the organization and to existing organizations too.
+
+## When a policy changes
+
+When you create, edit, activate, pause or delete an active policy, Takumo checks the open pull requests it can affect again, so each check matches the policy as it is now. Narrowing a policy's scope counts too: a pull request that leaves the scope has its open violation resolved.
+
+- Takumo re-checks pull requests that had a check in the last 30 days and are still open. It does not re-check one that never had a Takumo check.
+- It re-checks up to 100 pull requests for each integration at a time. The rest are checked on their next push.
+- The sweep runs every 15 minutes, on the quarter hour. A change shows on open pull requests within about 15 minutes, a little longer when other re-checks are queued ahead of it.
+- A re-check does not run the Sentinel AI review and uses no credits. It shows the latest completed review for the same commit.
+- A draft policy changes nothing on open pull requests.
+
+Self-hosted installs can turn re-checks off. See [Pull request re-checks](/deployment/self-hosted-dashboard#pull-request-re-checks).
 
 ## Custom Sentinel rules
 

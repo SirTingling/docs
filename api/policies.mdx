@@ -42,7 +42,7 @@ curl http://localhost:19532/policies
 | `description` | string | What the policy does |
 | `type` | string | `security`, `license`, or `custom` |
 | `status` | string | `active`, `draft`, or `archived` |
-| `enforcementMode` | string | `block`, `warn`, or `monitor` |
+| `enforcementMode` | string | `block`, `warn`, `notify`, or `monitor` |
 | `rules` | array | Policy rules |
 | `enabled` | boolean | Whether the policy is active |
 
@@ -50,8 +50,13 @@ curl http://localhost:19532/policies
 
 | Mode | Behavior |
 |------|----------|
-| `block` | Request rejected. Detection details returned. |
-| `warn` | Request passes. Warning logged and notification sent. |
-| `monitor` | Request passes. Detection logged silently. |
+| `block` | The pull request check fails and the PR comment names the policy and rule. |
+| `warn` | The check passes with a warning, and the match is recorded as a violation. |
+| `notify` | Matches are listed in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. |
+| `monitor` | Same as `notify`. |
+
+Notices appear on the GitHub check. On GitLab and Bitbucket the status description reads "matches listed (not enforced)".
+
+Of the policy modes, only Block refuses a gateway request, and only for the Workbench rules in it. See [Workbench](/dashboard/workbench#on-gateway-requests).
 
 <Note>Policies are managed in the dashboard. The API is read-only, so use the dashboard to create and update policies.</Note>

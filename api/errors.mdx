@@ -46,7 +46,7 @@ The Cloud API (`cloud.takumo.io/api/v1`) returns a shorter format, `{ "error": "
 | `404` | `not_found` | Endpoint doesn't exist, resource not found |
 | `413` | `payload_too_large` | Request body exceeds maximum size |
 | `413` | `custom_rules_request_too_large` | More than 2 MiB of text, from an organization with a Workbench Block rule. See [Workbench](/dashboard/workbench#limits-and-failures) |
-| `422` | `governance_violation` | Sentinel blocked the AI response (policy violation) |
+| `422` | `governance_violation` | Sentinel blocked the AI response. The body lists the Sentinel rule ids in `rules`. See [Sentinel blocks](#sentinel-blocks) |
 | `422` | `custom_rule_blocked` | A Workbench rule in one of your organization's policies matched the request. The body names the `policy`, the `rule` and the `location`. The model was not called |
 | `422` | `custom_rules_unscannable` | A line over 32 KiB, or rules that could not be prepared in time, for an organization with a Workbench Block rule |
 | `429` | `rate_limited` | Too many requests. Respect the `Retry-After` header |
@@ -57,6 +57,25 @@ The Cloud API (`cloud.takumo.io/api/v1`) returns a shorter format, `{ "error": "
 | `503` | `cloud_unavailable` | Coordinator or cloud service temporarily unreachable |
 | `503` | `custom_rules_unavailable` | Your organization's Workbench rules could not be checked in time, and it has a Block rule. Check `Retry-After` header |
 | `504` | `upstream_timeout` | The upstream AI provider timed out |
+
+## Sentinel blocks
+
+A `governance_violation` response names the Sentinel rules that blocked the response, up to 10, in the order Takumo found them:
+
+```json
+{
+  "error": {
+    "type": "governance_violation",
+    "message": "The AI response was blocked by Takumo Sentinel rules SEC-001, SEC-004. Rephrase the request or ask your org admin about these rules.",
+    "error_code": "SENT-001",
+    "scan_id": "<scan-id>",
+    "issues": 2,
+    "rules": ["SEC-001", "SEC-004"]
+  }
+}
+```
+
+The body carries rule ids only. It never includes the matched text. If the block came from Takumo being unable to finish the check, the message reads "Takumo Sentinel could not complete the check. Retry the request." and no rule matched. In that case `rules` holds the `GW-` or `ENG-` ids of the infrastructure check that failed, not rule ids. If `rules` is empty, the message reads "The AI response was blocked by Takumo Sentinel. Rephrase the request or ask your org admin about the rules." A streaming response sends the same `type`, `message` and `rules` in an error event.
 
 ## Handling errors in code
 

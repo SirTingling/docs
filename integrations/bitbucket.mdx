@@ -79,6 +79,10 @@ When a PR is created or updated:
 4. Build status updates to `SUCCESSFUL` or `FAILED`
 5. Takumo posts or updates a PR comment with findings
 
+A **Warn** policy shows the build as `SUCCESSFUL`, the closest state Bitbucket allows, with a description such as "Warning: 2 policy warnings. The merge is not blocked." **Notify** and **Monitor** matches are listed in the PR comment and do not change the build status. Takumo keeps one comment on the pull request and updates it.
+
+Reopening a pull request is not a trigger. Bitbucket Cloud cannot reopen a declined pull request, and Bitbucket Server sends no reopen event that Takumo handles. The next push or a policy change checks the pull request again. Takumo also checks your open pull requests again when you change an active policy. See [When a policy changes](/concepts/policies#when-a-policy-changes).
+
 Build status key: `takumo-policy-check`. This appears in Bitbucket's merge checks if you've configured required build statuses.
 
 ---
