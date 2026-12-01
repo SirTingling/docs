@@ -412,10 +412,10 @@ helm upgrade cloud takumo/cloud --version 0.3.11 --reset-then-reuse-values \
 
 ### Pull request re-checks
 
-When someone changes an active policy, the dashboard's worker checks the open pull requests it can affect again, every 15 minutes. See [When a policy changes](/concepts/policies#when-a-policy-changes). The flag is on by default, but nothing runs until the worker is enabled with `worker.enabled: true`, which defaults to `false`. To turn re-checks off, run the command below from chart CHART_VERSION_TBD. The chart renders the flag as `POLICY_RECHECK_ENABLED=false` for the dashboard and its worker.
+When someone changes an active policy, the dashboard's worker checks the open pull requests it can affect again, every 15 minutes. See [When a policy changes](/concepts/policies#when-a-policy-changes). The flag is on by default, but nothing runs until the worker is enabled with `worker.enabled: true`, which defaults to `false`. To turn re-checks off, run the command below from chart 0.3.16. The chart renders the flag as `POLICY_RECHECK_ENABLED=false` for the dashboard and its worker.
 
 ```bash
-helm upgrade cloud takumo/cloud --version CHART_VERSION_TBD --reset-then-reuse-values --set features.policyRecheck=false
+helm upgrade cloud takumo/cloud --version 0.3.16 --reset-then-reuse-values --set features.policyRecheck=false
 ```
 
 If the provider rate limits the worker, that run ends and the remaining pull requests are checked again on their next push or the next policy change.
