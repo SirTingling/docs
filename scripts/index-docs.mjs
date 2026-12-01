@@ -26,13 +26,13 @@
  *
  * - We upsert by content-hash IDs. A re-run with unchanged content is a
  *   no-op (same id, same vector → idempotent). When a page changes, the old
- *   chunks linger in the index until they expire — see the SWEEP_DELETIONS
- *   note below.
+ *   chunks linger in the index, so a workflow_dispatch run can sweep them:
+ *   `--dry-run` prints the stale-id diff and writes nothing; `--sweep` deletes it
+ *   after the upsert (U6 D7). A push to main never passes either flag.
  */
 
-import { readdir, readFile } from 'node:fs/promises'
-import { join, relative, sep, basename } from 'node:path'
-import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { buildChunks, listIndexedIds, historicIds, staleIds, deleteByIds } from './index-lib.mjs'
 
 const DOCS_ROOT = process.env.DOCS_ROOT ?? '.'
 const SITE_BASE = (process.env.SITE_BASE ?? 'https://docs.takumo.io').replace(/\/$/, '')
@@ -43,94 +43,44 @@ const BATCH = 32 // embed up to N chunks per API call; Vectorize upsert batches 
 const accountId = required('CLOUDFLARE_ACCOUNT_ID')
 const apiToken = required('CLOUDFLARE_API_TOKEN')
 
-const cfBase = `https://api.cloudflare.com/client/v4/accounts/${accountId}`
+const cfBase = `${(process.env.CF_API_BASE ?? 'https://api.cloudflare.com/client/v4').replace(/\/$/, '')}/accounts/${accountId}` // CF_API_BASE exists for the local stub in scripts/index-docs.test.mjs
 const cfHeaders = {
     Authorization: `Bearer ${apiToken}`,
     'Content-Type': 'application/json',
 }
 
-// Gerund → infinitive mapping. Covers verbs that appear in our H2 section
-// names; everything else falls through to no synthetic question. Defined
-// up here so it's initialised before the chunk-walk loop reads it.
-const VERB_MAP = {
-    creating: 'create',
-    using: 'use',
-    installing: 'install',
-    configuring: 'configure',
-    deploying: 'deploy',
-    building: 'build',
-    managing: 'manage',
-    adding: 'add',
-    removing: 'remove',
-    revoking: 'revoke',
-    rotating: 'rotate',
-    updating: 'update',
-    upgrading: 'upgrade',
-    generating: 'generate',
-    issuing: 'issue',
-    setting: 'set',
-    enabling: 'enable',
-    disabling: 'disable',
-    connecting: 'connect',
-    integrating: 'integrate',
-    migrating: 'migrate',
-    deleting: 'delete',
-    sending: 'send',
-    handling: 'handle',
-    publishing: 'publish',
-    starting: 'start',
-    running: 'run',
-    customizing: 'customize',
-    scanning: 'scan',
-    monitoring: 'monitor',
-    debugging: 'debug',
-    testing: 'test',
-}
-
 // ─── Walk + chunk ─────────────────────────────────────────────────────────
 
-const mdxPaths = await listMdx(DOCS_ROOT)
+const { paths: mdxPaths, chunks } = await buildChunks(DOCS_ROOT, SITE_BASE)
 console.log(`[index-docs] discovered ${mdxPaths.length} .mdx files`)
-
-const chunks = []
-for (const path of mdxPaths) {
-    const raw = await readFile(path, 'utf8')
-    const { title, body } = stripFrontmatter(raw)
-    const url = mdxPathToUrl(path)
-    for (const c of splitByH2(body, title)) {
-        const text = sanitize(c.text)
-        if (text.length < 40) continue // skip tiny stubs
-        const id = sha1(`${url}#${c.section ?? ''}::${text}`).slice(0, 32)
-        chunks.push({ id, url, title, section: c.section, text, kind: 'body' })
-
-        // Synthetic question chunk for sections whose H2 reads like a verb
-        // form (Creating, Using, Revoking, …). Embedded text is just the
-        // synthetic question — no body — so it wins ranking when a user
-        // types a natural-language "how do I X" query. Metadata still
-        // points at the same URL + carries the original body text, so the
-        // citation context the Worker shows Claude is unchanged.
-        if (c.section) {
-            const q = synthesizeQuestion(title, c.section)
-            if (q) {
-                const qId = sha1(`${url}#${c.section}::Q`).slice(0, 32)
-                chunks.push({
-                    id: qId,
-                    url,
-                    title,
-                    section: c.section,
-                    text,
-                    kind: 'question',
-                    embedText: q,
-                })
-            }
-        }
-    }
-}
 console.log(`[index-docs] produced ${chunks.length} chunks (incl. synthetic Qs)`)
 
 if (chunks.length === 0) {
     console.error('[index-docs] no chunks; refusing to upsert')
     process.exit(1)
+}
+
+// ─── Stale-id diff (U6 D7) ─────────────────────────────────────────────────
+// Body ids are sha1(url#section::text), so an edit leaves the old id behind. --dry-run prints the
+// diff (indexed minus current) and writes nothing; --sweep deletes it after the upsert, in
+// batches of 100. A push to main runs neither flag, so no unattended delete ever runs.
+
+const DRY_RUN = process.argv.includes('--dry-run')
+const SWEEP = process.argv.includes('--sweep')
+
+if (DRY_RUN) {
+    const indexed = await listIndexedIds({ fetchFn: fetch, cfBase, headers: cfHeaders, index: INDEX_NAME })
+    let source = 'list endpoint'
+    let indexedIds = indexed
+    if (indexedIds === null) {
+        source = 'git history (list endpoint unavailable)'
+        indexedIds = [...historicIds((args) => execFileSync('git', args, { cwd: DOCS_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }), SITE_BASE)]
+    }
+    const stale = staleIds(indexedIds, chunks.map((c) => c.id))
+    console.log(`[index-docs] dry run: current=${chunks.length} indexed=${indexedIds.length} (from ${source}) to-delete=${stale.length}`)
+    for (const id of stale) console.log(`stale ${id}`)
+    console.log('[index-docs] dry run wrote nothing')
+    process.exit(0)
 }
 
 // ─── Embed + upsert ────────────────────────────────────────────────────────
@@ -175,11 +125,16 @@ for (let i = 0; i < chunks.length; i += BATCH) {
 
 console.log(`[index-docs] done. ${upserted} vectors live in ${INDEX_NAME}.`)
 
-// SWEEP_DELETIONS: when a page is deleted upstream, its chunks remain in the
-// index. For a small docs site this is fine — they just stop matching as
-// other pages surge in relevance. If/when it matters, add a cron Worker to
-// fetch the full id list, diff against what we just wrote, and delete the
-// orphans.
+if (SWEEP) {
+    const indexedIds = await listIndexedIds({ fetchFn: fetch, cfBase, headers: cfHeaders, index: INDEX_NAME })
+    if (indexedIds === null) {
+        console.error('[index-docs] sweep needs the list endpoint; run --dry-run for the git history fallback and read the diff first')
+        process.exit(1)
+    }
+    const stale = staleIds(indexedIds, chunks.map((c) => c.id))
+    const deleted = await deleteByIds({ fetchFn: fetch, cfBase, headers: cfHeaders, index: INDEX_NAME }, stale, 100)
+    console.log(`[index-docs] sweep: deleted ${deleted} stale ids`)
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
 
@@ -190,99 +145,6 @@ function required(name) {
         process.exit(2)
     }
     return v
-}
-
-async function listMdx(root) {
-    const out = []
-    async function walk(dir) {
-        let entries
-        try {
-            entries = await readdir(dir, { withFileTypes: true })
-        } catch {
-            return
-        }
-        for (const e of entries) {
-            if (e.name.startsWith('.') || e.name === 'node_modules') continue
-            const full = join(dir, e.name)
-            if (e.isDirectory()) await walk(full)
-            else if (e.isFile() && e.name.endsWith('.mdx')) out.push(full)
-        }
-    }
-    await walk(root)
-    return out
-}
-
-function stripFrontmatter(raw) {
-    const m = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/)
-    if (!m) return { title: null, body: raw }
-    const yaml = m[1]
-    const body = m[2]
-    const titleMatch = yaml.match(/^title:\s*['"]?(.+?)['"]?\s*$/m)
-    return { title: titleMatch ? titleMatch[1] : null, body }
-}
-
-/**
- * Split body on H2 headings. The pre-H2 content (if any) becomes the
- * "intro" chunk with section=null; subsequent chunks are titled by their
- * heading. If the body has no H2 at all we yield a single chunk.
- */
-function splitByH2(body, title) {
-    const parts = body.split(/^##\s+(.+)$/m)
-    const out = []
-    if (parts[0].trim().length > 0) {
-        out.push({ section: null, text: parts[0].trim() })
-    }
-    for (let i = 1; i < parts.length; i += 2) {
-        const section = parts[i].trim()
-        const text = (parts[i + 1] ?? '').trim()
-        out.push({ section, text })
-    }
-    return out
-}
-
-/**
- * Strip MDX/JSX, links, images, callout components, code fences, table
- * pipes — the embedding model loves plain English; markup just adds noise
- * to the vector.
- */
-function sanitize(s) {
-    return s
-        .replace(/<[A-Z][^>]*\/>/g, ' ') // self-closing JSX (e.g. <Card/>) → drop
-        // Strip JSX tags BUT KEEP the inner text. The earlier version was
-        // removing the entire paired component including its body, which
-        // killed every step inside <Steps>...</Steps> + every accordion body.
-        .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
-        .replace(/```[\s\S]*?```/g, ' ') // fenced code blocks
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ') // images
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links → text only
-        .replace(/[`*_~]/g, '') // inline markers
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 4000) // metadata cap; embedding model also caps around here
-}
-
-function mdxPathToUrl(p) {
-    let rel = relative(DOCS_ROOT, p).split(sep).join('/')
-    rel = rel.replace(/\.mdx$/, '')
-    rel = rel.replace(/\/index$/, '')
-    return rel === 'index' ? SITE_BASE : `${SITE_BASE}/${rel}`
-}
-
-function sha1(s) {
-    return createHash('sha1').update(s).digest('hex')
-}
-
-function synthesizeQuestion(title, section) {
-    // Section: "Creating a Token" → "How do I create a token in Title?"
-    // Section: "Air-Gapped Deployments" → no transform (no gerund); skip
-    const m = section.match(/^([A-Z][a-z]+)\b\s*(.*)$/)
-    if (!m) return null
-    const gerund = m[1].toLowerCase()
-    const rest = m[2].trim()
-    const verb = VERB_MAP[gerund]
-    if (!verb) return null
-    const tail = rest ? ` ${rest.toLowerCase()}` : ''
-    return `How do I ${verb}${tail} in ${title}?`
 }
 
 async function embedBatch(texts) {

@@ -7,8 +7,18 @@ on:
       - '**/*.mdx'
       - 'docs.json'
       - 'scripts/index-docs.mjs'
+      - 'scripts/index-lib.mjs'
       - '.github/workflows/index-docs.yml'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the stale-id diff (indexed minus current) and write nothing'
+        type: boolean
+        default: false
+      sweep:
+        description: 'After the upsert, delete the stale ids (run dry_run first and read the diff)'
+        type: boolean
+        default: false
 
 concurrency:
   group: index-docs
@@ -39,4 +49,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: c38732aacc9359a9294ae7f0e6d2f47a
           SITE_BASE: https://docs.takumo.io
           VECTORIZE_INDEX: takumo-docs-index
-        run: node scripts/index-docs.mjs
+        run: node scripts/index-docs.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.sweep && '--sweep' || '' }}
