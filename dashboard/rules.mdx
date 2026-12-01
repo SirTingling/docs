@@ -42,10 +42,12 @@ Each policy has an enforcement mode that controls what happens when a rule match
 
 | Mode | Behavior |
 |------|----------|
-| **Block** | Blocks the PR merge or fails the check. |
-| **Warn** | Surfaces a warning but allows the merge. |
-| **Notify** | Does not affect the PR. Takumo posts a comment on the PR. |
-| **Monitor** | Does not affect the PR. Takumo posts a comment on the PR. |
+| **Block** | Fails the check. The PR comment says the pull request is blocked and names the policy and rule. |
+| **Warn** | The check passes with a warning, and the PR comment lists it. The match is recorded as a violation. |
+| **Notify** | Lists matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. |
+| **Monitor** | Lists matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. |
+
+When you save a policy that is active, Takumo checks the open pull requests it can affect again. See [When a policy changes](/concepts/policies#when-a-policy-changes).
 
 The enforcement mode is derived from the first rule in the policy.
 

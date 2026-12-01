@@ -52,8 +52,10 @@ Takumo evaluates your published custom rules against the PR's changed files. Eac
 
 Enforcement modes:
 - **Block**: Check run concludes as `failure`. PR cannot merge (if branch protection requires the check).
-- **Warn**: Check run concludes as `success` with annotations. Violations are logged but don't block.
-- **Monitor**: Violations are logged silently. No annotations.
+- **Warn**: Check run concludes as `neutral` with warning annotations. The match is recorded as a violation and does not block the merge.
+- **Notify** and **Monitor**: Check run concludes as `success` with notice annotations. The matches are listed in the PR comment and the check summary reads "N matches listed (not enforced)". No alert is sent and nothing is recorded as a violation.
+
+The PR comment says the pull request is blocked when a Block policy matched, and lists the policy and rule for every match.
 
 ### Sentinel AI review
 
@@ -74,7 +76,13 @@ Takumo posts a summary comment on the PR (or updates the existing one). The comm
 - Sentinel AI findings with suggested fixes
 - Overall status
 
-The comment is identified by `<!-- takumo-check -->`. Takumo updates the same comment on subsequent pushes rather than creating new ones.
+The comment is identified by `<!-- takumo-check -->`. Takumo keeps one comment on each pull request and updates it on subsequent pushes rather than creating new ones. If two runs start at the same moment, Takumo removes the extra comment.
+
+### Re-checks
+
+Takumo runs the check again when a pull request is reopened or marked ready for review, in addition to opened and synchronize events. It does not run the Sentinel AI review again for a commit that already has a completed review, so it uses no credits and the earlier review result stays on the check.
+
+When you change an active policy, Takumo also checks your open pull requests again. See [When a policy changes](/concepts/policies#when-a-policy-changes).
 
 ---
 
@@ -123,6 +131,7 @@ The GitHub App handles these webhook events:
 | Event | Action |
 |-------|--------|
 | `pull_request` (opened, synchronize) | Run policy check + Sentinel review |
+| `pull_request` (reopened, ready_for_review) | Run policy check, and show the Sentinel review already done for that commit |
 | `pull_request` (closed) | Sync remediation PR status |
 | `check_suite` (requested) | Run policy check |
 | `push` | Trigger Brain re-indexing + compliance sync |

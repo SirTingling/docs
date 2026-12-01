@@ -36,7 +36,7 @@ The `type` field is a stable, machine-readable snake_case string. The `message` 
 | 404 | `not_found` | Resource doesn't exist |
 | 413 | `payload_too_large` | Request body exceeds maximum size |
 | 413 | `custom_rules_request_too_large` | More than 2 MiB of text, from an organization with a Workbench Block rule. See [Workbench](/dashboard/workbench#limits-and-failures) |
-| 422 | `governance_violation` | Sentinel blocked the AI response (policy violation) |
+| 422 | `governance_violation` | Sentinel blocked the AI response. The body lists the Sentinel rule ids in `rules`. See [Sentinel blocks](/api/errors#sentinel-blocks) |
 | 422 | `custom_rule_blocked` | A Workbench rule in one of your organization's policies matched the request. The body names the `policy`, the `rule` and the `location`. The model was not called |
 | 422 | `custom_rules_unscannable` | A line over 32 KiB, or rules that could not be prepared in time, for an organization with a Workbench Block rule |
 | 429 | `rate_limited` | Too many requests. Check `Retry-After` header |

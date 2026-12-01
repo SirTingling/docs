@@ -78,8 +78,9 @@ On pull request checks, the enforcement mode comes from the matching policy rule
 | Mode | Behavior |
 |------|----------|
 | **Block** | The pull request check fails, with the details in the check and a PR comment. A violation is recorded. |
-| **Warn** | The check completes as neutral, with warnings in the PR comment. A violation is recorded. |
-| **Monitor** | The check is not affected. Matches are listed in the PR comment, and no violation is recorded. |
+| **Warn** | The check completes as neutral on GitHub and as passed on GitLab and Bitbucket, with warnings in the PR comment. A violation is recorded. |
+| **Notify** | The check is not affected. Matches are listed in the PR comment and as notices on the check. No alert is sent and no violation is recorded. |
+| **Monitor** | The check is not affected. Matches are listed in the PR comment and as notices on the check. No alert is sent and no violation is recorded. |
 
 ## Scan API
 

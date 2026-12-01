@@ -410,6 +410,10 @@ helm upgrade cloud takumo/cloud --version 0.3.11 --reset-then-reuse-values \
 
 `takumo_config_valid` is 1 when the dashboard's configuration passed its startup check and 0 when it did not; `takumo_config_problems` names each variable that failed. With the Prometheus Operator installed, `--set alerting.enabled=true` adds alert rules, including one that fires when the configuration is invalid.
 
+### Pull request re-checks
+
+When someone changes an active policy, the dashboard's worker checks the open pull requests it can affect again, every 15 minutes. See [When a policy changes](/concepts/policies#when-a-policy-changes). It needs `worker.enabled: true`. To turn re-checks off, set `features.policyRecheck=false`. The chart renders it as `POLICY_RECHECK_ENABLED=false` for the dashboard and its worker. It is on by default.
+
 ### Live notifications
 
 With the bundled Redis, or your own through `redis.external`, notifications reach the dashboard instantly. To send them through a different Redis server, use `--set features.redisPubSub=true --set features.redisPubSubUrl=redis://<redis-host>:6379`, and allow port 6379 to it with a `networkPolicy.extraEgress` rule like the one in [Monitoring](#monitoring).

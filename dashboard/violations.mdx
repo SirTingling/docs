@@ -18,6 +18,8 @@ A violation is created when:
 
 Each violation records the policy that fired, the enforcement mode, and the context.
 
+A **notify** or **monitor** match on a pull request check is not a violation. Takumo lists it in the PR comment and sends no alert.
+
 ---
 
 ## One violation per pull request
@@ -36,7 +38,7 @@ Violations recorded before this behavior can show one row per push. They are not
 |--------|-------------|
 | **Policy** | Which policy was triggered |
 | **Rule** | Specific rule within the policy |
-| **Enforcement** | Block, Warn, or Monitor |
+| **Enforcement** | Block or Warn |
 | **Repository** | Source repo |
 | **File** | File path and line number |
 | **Actor** | Who triggered it (user or API key) |
@@ -49,7 +51,7 @@ Violations recorded before this behavior can show one row per push. They are not
 Filter by:
 
 - **Policy**: Select specific policies
-- **Enforcement mode**: Block, Warn, Monitor
+- **Enforcement mode**: Block, Warn, Notify
 - **Repository**: One or all repos
 - **Date range**: Start and end dates
 - **Actor**: Specific user or API key
