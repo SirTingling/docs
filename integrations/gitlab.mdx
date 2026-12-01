@@ -43,9 +43,9 @@ When an MR is opened or updated, Takumo:
 3. Posts a comment on the MR with findings
 4. Updates the MR's external status
 
-GitLab has no neutral state, so a Warn policy shows the status as passed, the closest state GitLab allows, with a description such as "Warning: 2 policy warnings. The merge is not blocked." Block shows as failed. Notify and Monitor matches are listed in the MR comment and do not change the status. Takumo keeps one comment on the MR and updates it.
+GitLab has no neutral state, so a **Warn** policy shows the status as passed, the closest state GitLab allows, with a description such as "Warning: 2 policy warnings. The merge is not blocked." **Block** shows as failed. **Notify** and **Monitor** matches are listed in the MR comment and do not change the status. Takumo keeps one comment on the MR and updates it.
 
-Takumo also checks your open merge requests again when you change an active policy. See [When a policy changes](/concepts/policies#when-a-policy-changes).
+Reopening a merge request runs the full check again, including a Sentinel review. Unlike a re-check after a policy change, it does not reuse an earlier review of the same commit. Takumo also checks your open merge requests again when you change an active policy. See [When a policy changes](/concepts/policies#when-a-policy-changes).
 
 The same rate limits and draft/bot skipping logic apply as with GitHub.
 

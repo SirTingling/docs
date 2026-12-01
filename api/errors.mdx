@@ -75,7 +75,7 @@ A `governance_violation` response names the Sentinel rules that blocked the resp
 }
 ```
 
-The body carries rule ids only. It never includes the matched text. If the block came from Takumo being unable to finish the check, the message reads "Takumo Sentinel could not complete the check. Retry the request." and no rule matched. A streaming response sends the same `type`, `message` and `rules` in an error event.
+The body carries rule ids only. It never includes the matched text. If the block came from Takumo being unable to finish the check, the message reads "Takumo Sentinel could not complete the check. Retry the request." and no rule matched. In that case `rules` holds the `GW-` or `ENG-` ids of the infrastructure check that failed, not rule ids. If `rules` is empty, the message reads "The AI response was blocked by Takumo Sentinel. Rephrase the request or ask your org admin about the rules." A streaming response sends the same `type`, `message` and `rules` in an error event.
 
 ## Handling errors in code
 

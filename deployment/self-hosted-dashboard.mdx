@@ -220,7 +220,7 @@ These steps install the `cloud` chart on its own. To install it with the rest of
 
     `values-onprem.yaml` sets:
     - `app.installMode: onprem`, so every organization created on this dashboard is an on-prem organization
-    - `worker.enabled: true`, the background worker that turns detected secrets and vulnerabilities into issues, syncs Bitbucket and resets annual credits. Without NATS it logs `running in HTTP push + cron only mode`, which is expected
+    - `worker.enabled: true`, the background worker that turns detected secrets and vulnerabilities into issues, re-checks open pull requests when a policy changes, syncs Bitbucket and resets annual credits. Without NATS it logs `running in HTTP push + cron only mode`, which is expected
     - `networkPolicy.enabled: true`, `replicaCount: 2` and billing, email and OAuth off. To turn email on, see [Email](#email)
     - `setupToken.create: true`, which creates the Secret `cloud-setup-token` for the first admin. See [Create the first admin](#create-the-first-admin)
     - `redis.enabled: true`, which runs a Redis for the dashboard. See [Redis](#redis)
@@ -412,7 +412,13 @@ helm upgrade cloud takumo/cloud --version 0.3.11 --reset-then-reuse-values \
 
 ### Pull request re-checks
 
-When someone changes an active policy, the dashboard's worker checks the open pull requests it can affect again, every 15 minutes. See [When a policy changes](/concepts/policies#when-a-policy-changes). It needs `worker.enabled: true`. To turn re-checks off, set `features.policyRecheck=false`. The chart renders it as `POLICY_RECHECK_ENABLED=false` for the dashboard and its worker. It is on by default.
+When someone changes an active policy, the dashboard's worker checks the open pull requests it can affect again, every 15 minutes. See [When a policy changes](/concepts/policies#when-a-policy-changes). The flag is on by default, but nothing runs until the worker is enabled with `worker.enabled: true`, which defaults to `false`. To turn re-checks off, run the command below from chart CHART_VERSION_TBD. The chart renders the flag as `POLICY_RECHECK_ENABLED=false` for the dashboard and its worker.
+
+```bash
+helm upgrade cloud takumo/cloud --version CHART_VERSION_TBD --reset-then-reuse-values --set features.policyRecheck=false
+```
+
+If the provider rate limits the worker, that run ends and the remaining pull requests are checked again on their next push or the next policy change.
 
 ### Live notifications
 

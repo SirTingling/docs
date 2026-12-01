@@ -131,7 +131,7 @@ The GitHub App handles these webhook events:
 | Event | Action |
 |-------|--------|
 | `pull_request` (opened, synchronize) | Run policy check + Sentinel review |
-| `pull_request` (reopened, ready_for_review) | Run policy check, and show the Sentinel review already done for that commit |
+| `pull_request` (reopened, ready_for_review) | Run policy check, and show the review already done for that commit, or run one if there is none |
 | `pull_request` (closed) | Sync remediation PR status |
 | `check_suite` (requested) | Run policy check |
 | `push` | Trigger Brain re-indexing + compliance sync |

@@ -47,6 +47,8 @@ Each policy has an enforcement mode that controls what happens when a rule match
 | **Notify** | Lists matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. |
 | **Monitor** | Lists matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. |
 
+Notices appear on the GitHub check. On GitLab and Bitbucket the status description reads "matches listed (not enforced)".
+
 When you save a policy that is active, Takumo checks the open pull requests it can affect again. See [When a policy changes](/concepts/policies#when-a-policy-changes).
 
 The enforcement mode is derived from the first rule in the policy.

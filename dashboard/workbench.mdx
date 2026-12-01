@@ -116,7 +116,7 @@ A Workbench rule runs on pull request checks once it is in a policy, and on gate
 | **When it matches** | Block the pull request, Warn on the pull request, Notify only, or Monitor only |
 | **How should this policy start?** | **Activate immediately**, **Grace period** (1 to 90 days) or **Save as draft** |
 
-Notify only and Monitor only list matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation.
+Notify only and Monitor only list matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. Notices appear on the GitHub check. On GitLab and Bitbucket the status description reads "matches listed (not enforced)".
 
 A new policy is a Security policy for all repositories, and it starts the way you choose. An existing policy keeps its own status and activation. Adding the same rule to a policy again replaces it in that policy and adds a policy version.
 
