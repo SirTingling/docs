@@ -27,4 +27,4 @@ jobs:
       - name: Sweep line coverage (A1.1)
         run: node scripts/sweep-claims.mjs --coverage
       - name: Script tests
-        run: node --test scripts/
+        run: node --test scripts/*.test.mjs
