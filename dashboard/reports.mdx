@@ -15,7 +15,6 @@ Generate on-demand reports or schedule recurring ones. Reports aggregate your se
 | **Security summary** | Detection counts, severity breakdown, trend charts, top affected repos |
 | **Compliance snapshot** | Framework-specific control status (SOC 2, PCI-DSS, HIPAA, ISO 27001) |
 | **Issue detail** | Full list of open issues with remediation guidance |
-| **Usage report** | Scan volumes, credit consumption, API usage by key and member |
 
 ---
 
@@ -35,7 +34,7 @@ Generate on-demand reports or schedule recurring ones. Reports aggregate your se
 
 The report history lists your most recent saved reports, up to the number your plan includes: none on Free, 10 on Pro, 50 on Enterprise and unlimited on Custom.
 
-A figure that has nothing to compare against shows **Not enough data yet** instead of a number. The posture score needs at least one scan and an organization that is 7 days old. A change figure needs a previous period with data in it, so a new organization sees no "+0%".
+A figure that has nothing to compare against shows **Not enough data yet** instead of a number. The posture score needs at least one scan and an organization that is 7 days old. A change figure needs a previous period with data in it, so a new organization sees no change figure.
 
 ---
 
@@ -46,11 +45,10 @@ Set up recurring reports that are generated automatically and emailed to recipie
 | Field | Description |
 |-------|-------------|
 | **Type** | Report type (from the table above) |
-| **Schedule** | Daily, weekly, or monthly |
+| **Schedule** | Weekly, monthly or quarterly |
 | **Recipients** | Email addresses (comma-separated) |
 | **Format** | PDF or CSV |
 
-Scheduled reports run at the start of each period (midnight UTC for daily, Monday for weekly, first of the month for monthly).
 
 ### Managing schedules
 

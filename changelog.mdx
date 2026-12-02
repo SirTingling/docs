@@ -59,15 +59,14 @@ icon: "clock"
   </Accordion>
 
   <Accordion title="v1.3.0: Documentation Overhaul">
-    Complete rewrite of the documentation site. 113 pages across 8 tabs, all verified against source code.
+    Complete rewrite of the documentation site.
 
-    - 80+ new pages: API endpoints, dashboard guides, integrations, Studio, deployment, concepts
+    - New pages: API endpoints, dashboard guides, integrations, Studio, deployment, concepts
     - All API endpoint docs rewritten to match actual route handlers and response shapes
     - 20 integration provider pages with setup guides sourced from the integration catalog
     - Full deployment guides for on-prem, streaming, Brain, and Vault with accurate Helm values
     - Studio extension docs covering scanning, transforms, Brain context, custom rules, and daemon management
     - All 63 permissions documented in dot notation matching the permission system
-    - Error codes, plan limits, rate limiters, and credit costs verified against source
     - 20 detection patterns documented against the engine with pattern IDs and token labels
     - Roadmap updated: Vault service and Jira sync are now shipped
   </Accordion>
@@ -103,7 +102,7 @@ icon: "clock"
     - Bitbucket webhook sync
     - Catch-up cron for missed events
     - Dead letter events for failed processing
-    - Webhook relay at webhook.takumo.io/github fans out to all environments
+    - Webhook relay at webhook.takumo.io/github
   </Accordion>
 
   <Accordion title="v0.9.0: Vault Service">
@@ -192,7 +191,7 @@ icon: "clock"
   <Accordion title="v0.2.0: Core Engine">
     The detection and tokenization engine. This is the foundation everything else builds on.
 
-    - 13+ secret types detected: AWS, Stripe, GitHub, database URLs, JWTs, and more
+    - Secret types detected: AWS, Stripe, GitHub, database URLs, JWTs, and more
     - Context-based detection catches generic secrets by analyzing surrounding code
     - Config file parsing for .env, YAML, JSON, and TOML
     - Deterministic tokenization ensures the same secret always produces the same token
@@ -205,17 +204,8 @@ icon: "clock"
 
     - CLI with `scan`, `tokenize`, and `shield` commands
     - Programmatic API: `createSession()`, `session.tokenize()`, `session.rehydrate()`
-    - Built-in Anthropic API support for Claude integration
     - Full TypeScript type definitions
   </Accordion>
 </AccordionGroup>
 
 ---
-
-## Roadmap
-
-What's coming next:
-
-- OpenAI model routing through the gateway
-- Extended Brain indexing for monorepo support
-- CI/CD pre-commit hooks with Sentinel scanning

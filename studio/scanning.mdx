@@ -6,7 +6,7 @@ icon: "search"
 
 # Scanning
 
-Every file you touch gets scanned. Results show up as native VS Code diagnostics: the same squiggles and Problems panel you already know.
+Takumo scans files in the editor. Results show up as native VS Code diagnostics: the same squiggles and Problems panel you already know.
 
 ---
 
@@ -16,7 +16,7 @@ Every file you touch gets scanned. Results show up as native VS Code diagnostics
 |---------|---------|---------|----------|
 | On save | `takumo.scan.onSave` | `true` | Scans the full file when you save |
 | On type | `takumo.scan.onType` | `true` | Scans as you type, debounced |
-| Manual | Command palette | — | `Takumo: Scan Current File` or `Takumo: Scan Workspace` |
+| Manual | Command palette | None | `Takumo: Scan Current File` or `Takumo: Scan Workspace` |
 
 ---
 
@@ -35,7 +35,7 @@ sequenceDiagram
     Extension->>Editor: VS Code diagnostics (squiggles)
 ```
 
-The extension sends your file content to the local daemon over HTTP on `127.0.0.1:19532`. The daemon runs Sentinel rules and the secret detector in parallel, then returns results. Your code never leaves your machine.
+The extension sends your file content to the local daemon over HTTP on `127.0.0.1:19532`. The daemon runs a Sentinel scan and a secret check and returns both results. Scanning runs on your machine.
 
 ---
 
@@ -49,11 +49,11 @@ Results appear in three places:
 
 ### Severity levels
 
-| Severity | Color | Examples |
-|----------|-------|----------|
-| Critical | Red | Hardcoded secrets, SQL injection, exposed credentials |
-| Warning | Yellow | Weak patterns, missing validation, insecure defaults |
-| Info | Blue | Style improvements, best practice suggestions |
+| Severity | Color |
+|----------|-------|
+| Critical | Red |
+| Warning | Yellow |
+| Info | Blue |
 
 ---
 
@@ -75,7 +75,7 @@ Lower values = faster feedback, more CPU. Higher values = calmer. 500ms is a goo
 
 ## Workspace scanning
 
-Scan every file at once:
+Scan the workspace:
 
 ```
 Takumo: Scan Workspace

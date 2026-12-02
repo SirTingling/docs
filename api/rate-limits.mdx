@@ -4,7 +4,7 @@ description: Request limits and credit costs
 icon: "clock"
 ---
 
-Every API request is rate-limited. Limits are enforced per identifier (user ID, org ID, or IP address depending on the endpoint) using sliding window counters backed by Upstash Redis.
+Most Cloud API routes are rate limited. Limits are enforced per identifier (user ID, org ID, or IP address depending on the endpoint) using sliding window counters backed by Upstash Redis.
 
 ## Rate limiters
 
@@ -50,7 +50,7 @@ Requests over either limit get `429 Too Many Requests` with a `Retry-After` head
 | Daily AI reviews | 10 | 50 | 200 | Unlimited |
 | Concurrent AI reviews | 2 | 3 | 5 | 50 |
 
-Reviews over the daily or concurrent limit are skipped. The [Limits](/dashboard/limits) page lists every plan limit and shows your usage against each one.
+Reviews over the daily or concurrent limit are skipped. The [Limits](/dashboard/limits) page lists plan limits and your usage against them.
 
 <Note>Takumo does not enforce per minute or per hour limits by operation, such as scans, auto-fix or webhook deliveries. Credits are the one metered cap.</Note>
 

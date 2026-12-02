@@ -4,7 +4,7 @@ description: Unified feed of security events across your organization
 icon: "zap"
 ---
 
-The Activity page is a unified timeline of every security-relevant event in your organization: secret detections, policy violations, audit actions, integration changes, and telemetry from the gateway. Events from six different sources are merged into a single, filterable feed.
+The Activity page merges recent events from six sources: audit entries, issue events, violation events, policy versions, integration events and gateway telemetry for detections and violations. Each source contributes its latest 200 events in the range you pick, 30 days by default.
 
 ---
 
@@ -64,16 +64,6 @@ Export the current filtered view as CSV or JSON. Exports include up to 1,000 eve
 |--------|----------|
 | **CSV** | Flat spreadsheet with all event fields: timestamp, category, severity, status, title, description, actor, location, policy match |
 | **JSON** | Structured export with metadata header (exporter, org, filters applied) and full event objects |
-
----
-
-## Bulk actions
-
-Select multiple events using the checkboxes to access the bulk action bar:
-
-- **Resolve**: Mark selected events as resolved
-- **Archive**: Archive selected events
-- **Export**: Export only selected events
 
 ---
 

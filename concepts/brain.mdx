@@ -6,7 +6,7 @@ icon: "zap"
 
 # Brain Intelligence
 
-Brain is Takumo's code intelligence layer. It indexes your repos and provides contextual information (relevant functions, established patterns, architecture boundaries) to the extension and gateway.
+Brain is Takumo's code intelligence layer. It is coming soon on Takumo Cloud. This page describes what it is built to do.
 
 ---
 
@@ -38,7 +38,7 @@ graph LR
 
 ### Brain Indexer
 
-Scans connected repos. Extracts function signatures, detects patterns, maps architectural boundaries. Indexing is automatic after repo connection and incremental. Only changed files are re-indexed.
+Scans connected repos. Extracts function signatures, detects patterns, maps architectural boundaries. Brain Indexer receives the changed files of a GitHub push from the Cloud webhook. Brain is not running on Takumo Cloud today.
 
 ### Brain Embedding
 
@@ -58,10 +58,10 @@ Serves contextual queries from extensions and the gateway. Takes a file path and
 
 <Steps>
   <Step title="Connect a repo">
-    Via GitHub, GitLab, or Bitbucket integration in the dashboard.
+    Via the GitHub integration in the dashboard.
   </Step>
   <Step title="Indexer scans">
-    Brain Indexer clones the repo and extracts functions, patterns, and boundaries.
+    Brain Indexer extracts functions, patterns, and boundaries from the changed files.
   </Step>
   <Step title="Embeddings generated">
     Brain Embedding converts extracted data into vectors for semantic search.
@@ -74,7 +74,7 @@ Serves contextual queries from extensions and the gateway. Takes a file path and
   </Step>
 </Steps>
 
-Incremental re-indexing happens on push events via webhook.
+Changed files from a push arrive through the GitHub webhook.
 
 ---
 
@@ -88,7 +88,7 @@ Results appear in the side panel. Requires authentication.
 
 ### In the gateway
 
-Brain context enriches Sentinel scans. When Sentinel evaluates AI-generated code, Brain provides architectural context to reduce false positives, for example knowing that a function is behind an auth boundary.
+Brain context is coming soon on Takumo Cloud.
 
 ---
 

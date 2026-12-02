@@ -4,7 +4,7 @@ description: GitHub App for PR checks and scanning
 icon: "code"
 ---
 
-The Takumo GitHub App runs Sentinel on every pull request, enforces custom policies, ingests security alerts, and triggers Brain indexing on push.
+The Takumo GitHub App checks pull requests against your published custom rules, creates Issues from GitHub security alerts, and sends default branch pushes to Brain indexing where Brain is set up.
 
 ---
 
@@ -59,11 +59,7 @@ The PR comment says the pull request is blocked when a Block policy matched, and
 
 ### Sentinel AI review
 
-If enabled, Sentinel runs an AI-powered security review on the PR diff. It looks for:
-- Security vulnerabilities (injection, XSS, SSRF, etc.)
-- Secret exposure
-- Authentication/authorization issues
-- Unsafe dependency usage
+If enabled, Sentinel runs an AI review on the PR diff. It looks for hardcoded secrets, injection, XSS, SSRF and similar issues, and flags best practice and code quality problems.
 
 Sentinel AI is rate-limited per org: 5 reviews per 60 seconds, with a daily cap based on your plan. Draft PRs and bot PRs (Dependabot, Renovate) are skipped.
 
@@ -120,7 +116,7 @@ When Takumo identifies a fixable workflow issue, it can create a PR with the fix
 
 ## Brain indexing
 
-Push events trigger incremental re-indexing. When you push to a connected repo, Brain Indexer processes only the changed files and updates function signatures, patterns, and boundaries.
+Pushes to the default branch send changed files to Brain Indexer where Brain is set up (coming soon on Takumo Cloud).
 
 ---
 
@@ -134,7 +130,7 @@ The GitHub App handles these webhook events:
 | `pull_request` (reopened, ready_for_review) | Run policy check, and show the review already done for that commit, or run one if there is none |
 | `pull_request` (closed) | Sync remediation PR status |
 | `check_suite` (requested) | Run policy check |
-| `push` | Trigger Brain re-indexing + compliance sync |
+| `push` | Send default branch changes to Brain indexing |
 | `secret_scanning_alert` | Create Issue |
 | `code_scanning_alert` | Create Issue |
 | `dependabot_alert` | Create Issue |
@@ -147,29 +143,7 @@ The GitHub App handles these webhook events:
 
 ## Permissions required
 
-| Permission | Access | Why |
-|-----------|--------|-----|
-| Metadata | Read | Repository info |
-| Contents | Read + Write | Analyze code; commit auto-remediation fixes |
-| Pull requests | Read + Write | Post PR comments; open auto-remediation PRs |
-| Checks | Read + Write | Create check runs |
-| Administration | Read | Read branch protection |
-| Members (organization) | Read | Confirm the person connecting GitHub is an owner of the organization |
-| Secret scanning alerts | Read | Ingest secret scanning alerts |
-| Code scanning alerts | Read | Ingest code scanning alerts |
-| Dependabot alerts | Read | Ingest Dependabot alerts |
-
-Optional, only for the features named:
-
-| Permission | Access | Needed for |
-|-----------|--------|-----|
-| Issues | Read + Write | Creating GitHub issues from findings ([GitHub Issues](/integrations/github-issues)) |
-| Actions | Read | Syncing workflow runs into the dashboard |
-| Workflows | Read + Write | Auto-remediation PRs that change files in `.github/workflows` |
-
-Subscribe to these events: **Pull request**, **Push**, **Repository**, **Branch protection rule**, **Secret scanning alert**, **Code scanning alert**, **Dependabot alert**.
-
-On a self-hosted dashboard you create this app yourself. See [Your GitHub App](/deployment/self-hosted-dashboard#your-github-app).
+On a self-hosted dashboard you create this app yourself. See [Your GitHub App](/deployment/self-hosted-dashboard#your-github-app) for its permissions and events.
 
 ---
 

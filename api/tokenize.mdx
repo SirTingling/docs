@@ -1,6 +1,6 @@
 ---
 title: tokenize()
-description: Detect and tokenize secrets
+description: Detect secrets and tokenize them
 icon: "lock"
 ---
 
@@ -49,7 +49,7 @@ const session = createSession();
 
 const code = `
 const config = {
-  apiKey: "sk_test_EXAMPLEKEY123456",
+  apiKey: "sk_test_abc123EXAMPLEabc123EXAMPLE456",
   dbUrl: "postgres://admin:examplepass@prod:5432/app"
 };
 `;
@@ -58,8 +58,8 @@ const result = session.tokenize(code, 'config.ts');
 
 console.log(result.content);
 // const config = {
-//   apiKey: "__TAKUMO_v1_KEY_a1b2c3d4__",
-//   dbUrl: "__TAKUMO_v1_CONN_e5f6g7h8__"
+//   apiKey: "__TAKUMO_v1_KEY_22c14f311a60__",
+//   dbUrl: "__TAKUMO_v1_CONN_b52b3f536dd9__"
 // };
 
 console.log(result.detections);

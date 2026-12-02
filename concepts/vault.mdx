@@ -6,7 +6,7 @@ icon: "lock"
 
 # Vault Service
 
-Takumo Vault handles cryptographic fingerprinting and secret salt management. It's what makes deterministic tokenization work: same secret, same token, every time.
+Takumo Vault handles cryptographic fingerprinting and secret salt management. It's what makes deterministic tokenization work: same secret, same token, while the salt is unchanged.
 
 ---
 
@@ -15,8 +15,7 @@ Takumo Vault handles cryptographic fingerprinting and secret salt management. It
 | Function | Description |
 |----------|-------------|
 | **Fingerprinting** | Identify secrets without storing them. A fingerprint is a one-way hash that tells you "this is the same secret" without revealing the value. |
-| **Salt management** | Salts add entropy to token generation. Rotation provides forward secrecy: old tokens can't decode new secrets. |
-| **Verification** | Confirm whether a value matches a known fingerprint without storing either. |
+| **Salt management** | Salts add entropy to token generation. |
 
 ---
 
@@ -26,28 +25,26 @@ Takumo Vault handles cryptographic fingerprinting and secret salt management. It
 
 | RPC | Description |
 |-----|-------------|
-| `CreateFingerprint` | Create a fingerprint from a secret value |
-| `GetFingerprint` | Retrieve a fingerprint by ID |
-| `ListFingerprints` | List fingerprints for an organization |
-| `DeleteFingerprint` | Remove a fingerprint |
-| `VerifyFingerprint` | Check if a value matches a fingerprint |
-| `CreateSalt` | Create a new salt for token generation |
-| `GetCurrentSalt` | Get the active salt |
-| `RotateSalt` | Create a new salt and mark the old one as rotated |
-| `ListSaltRotations` | View salt rotation history |
+| `Lookup` | Look up the token template for a secret fingerprint |
+| `BatchLookup` | Look up several fingerprints in one round trip |
+| `Store` | Store a fingerprint to token template mapping |
+| `BatchStore` | Store several mappings in one round trip |
+| `Delete` | Delete a fingerprint mapping |
+| `GetStats` | Get vault statistics for an organization |
+| `GetSaltDb` | Get the database portion of the organization salt |
+| `RotateSalt` | Rotate the database portion of the organization salt |
+| `Health` | Check the service health |
 
 ---
 
 ## Salt rotation
 
-Salt rotation provides forward secrecy:
+When the salt is rotated:
 
 1. Current salt is used for all new tokenizations
 2. When rotated, a new salt becomes active
 3. Old salts are kept for rehydrating existing tokens
 4. Old tokens remain valid until their session expires
-
-Rotation is triggered manually or on a schedule configured by org admins.
 
 ---
 

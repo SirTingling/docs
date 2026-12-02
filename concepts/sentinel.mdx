@@ -12,33 +12,28 @@ Sentinel is the inbound protection layer. It validates AI-generated code before 
 
 AI generates code fast. That code can contain:
 
-- Security vulnerabilities (SQL injection, XSS, command injection)
-- Copyleft-licensed code in your proprietary project
+- Common injection patterns: SQL queries built by string formatting, shell commands built from input, unsafe DOM writes in JavaScript and TypeScript
+- GPL, LGPL and AGPL license notices and SPDX tags in code
 - Deprecated or dangerous APIs
-- Patterns that violate your team's standards
+- Patterns your team forbids, as rules you write
 
-You catch these in code review. Sometimes. Sentinel catches them every time.
+You catch these in code review. Sometimes.
 
 ## What Sentinel does
 
 **Security scanning**
-- SQL and NoSQL injection patterns
+- SQL injection patterns
 - Command injection
-- Cross-site scripting (XSS)
+- Cross-site scripting in JavaScript and TypeScript
 - Insecure cryptographic usage
-- Hardcoded secrets in AI-generated code (yes, AI adds new ones)
-- OWASP Top 10 pattern matching
+- Detected hardcoded secrets in AI-generated code (yes, AI adds new ones)
+- Rules for several OWASP Top 10 categories: injection, cryptographic failures, insecure deserialization and path traversal
 
 **License compliance**
-- Detect GPL/AGPL code in proprietary projects
-- Flag license-incompatible dependencies
-- Identify code that matches known open source
+- Detect GPL, LGPL and AGPL license notices and SPDX tags in code
 
 **Custom rules**
-- Patterns to enforce (your team's standards)
 - Patterns to forbid (banned APIs, deprecated functions)
-- Framework-specific best practices
-- Create rules from selected code in the extension
 
 ## How it works
 
@@ -51,7 +46,9 @@ After the AI responds, before the code reaches your editor:
 1. AI generates code
 2. The gateway intercepts the response
 3. Sentinel scans for vulnerabilities and license issues
-4. Clean code passes through. Flagged code is annotated with the issue.
+4. Clean code passes through. A response a rule flags is withheld, and your tool receives an error with the scan id.
+
+Organization policies apply to pull request checks. On the gateway, Workbench custom rules check requests.
 
 ### In the extension
 
@@ -60,7 +57,6 @@ Real-time scanning as you code:
 1. You save a file (or type, if on-type scanning is enabled)
 2. The daemon runs Sentinel rules against your code
 3. Issues appear as inline VS Code diagnostics
-4. Quick-fix code actions offer remediation
 
 ### In CI/CD
 
@@ -68,8 +64,8 @@ On pull requests via GitHub integration:
 
 1. A PR is opened or updated
 2. The Takumo GitHub App receives the webhook
-3. Sentinel scans the diff
-4. Detections appear as check run annotations on the PR
+3. Policy secret rules read the added lines with Sentinel's secret rule, and Workbench custom rules run too. The optional AI review (off by default) comments on other issues.
+4. Matches appear in the check and in a PR comment
 
 ## Enforcement modes
 
@@ -118,16 +114,11 @@ const result = await response.json();
 
 ## In the dashboard
 
-The dashboard shows Sentinel detections with:
-- Detection type and severity
-- Affected code location
-- Suggested remediation
-- Trend data over time
-- Filter by repo, severity, and rule
+The Sentinel page in the dashboard lists AI reviews of pull requests.
 
 ## Custom rules
 
-Create rules that match your team's patterns. Rules use regex or content matching with severity, category, and fix suggestions.
+Create rules that match your team's patterns. Rules use regular expressions with severity, category, and fix suggestions.
 
 ```json
 {
@@ -139,8 +130,6 @@ Create rules that match your team's patterns. Rules use regex or content matchin
   "fixSuggestion": "Use your logging library instead"
 }
 ```
-
-Rules created in the dashboard or extension sync to all team members automatically.
 
 <CardGroup cols={2}>
   <Card title="Custom Rules" icon="pencil-ruler" href="/studio/custom-rules">

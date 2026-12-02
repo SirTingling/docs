@@ -6,7 +6,7 @@ icon: "shield"
 
 # Aegis Shield
 
-Aegis Shield is the outbound protection layer. It catches secrets before they leave your machine.
+Aegis Shield is the outbound protection layer. It detects secrets and replaces them with tokens before the request reaches the AI provider.
 
 ## What it does
 
@@ -22,8 +22,6 @@ Aegis Shield is the outbound protection layer. It catches secrets before they le
 | `KEY` | API keys, access keys | `AKIAIOSFODNN7EXAMPLE`, `sk_live_...` |
 | `SECRET` | Passwords, secrets | `supersecret123` |
 | `CONN` | Connection strings | `postgres://user:pass@host/db` |
-| `HOST` | Hostnames, URLs | `prod.internal.company.com` |
-| `USER` | Usernames in auth contexts | `admin`, `root` |
 | `TOKEN` | JWTs, bearer tokens | `eyJhbGciOiJ...` |
 
 ## CLI usage
@@ -57,60 +55,8 @@ takumo-aegis tokenize ./src/config.ts
 
 ```typescript
 // Original had: postgres://admin:secret@prod:5432/app
-export const dbUrl = "__TAKUMO_v1_CONN_a1b2c3d4__";
+export const dbUrl = "__TAKUMO_v1_CONN_22c14f311a60__";
 
 // Original had: AKIAIOSFODNN7EXAMPLE
-export const awsKey = "__TAKUMO_v1_KEY_e5f6g7h8__";
+export const awsKey = "__TAKUMO_v1_KEY_b52b3f536dd9__";
 ```
-
-**Full round-trip with Claude:**
-
-```bash
-takumo-aegis shield ./src/config.ts --prompt "Add connection retry logic"
-```
-
-## API usage
-
-```typescript
-import { createSession } from '@takumo/aegis';
-
-// Create a session (holds the token vault)
-const session = createSession();
-
-// Tokenize your code
-const { content, detections } = session.tokenize(sourceCode, 'config.ts');
-
-console.log(`Found ${detections.length} secrets`);
-console.log(content);  // Safe to send to AI
-
-// ... send `content` to Claude, get response ...
-
-// Restore secrets in the response
-const { content: finalCode, rehydratedCount } = session.rehydrate(claudeResponse);
-
-console.log(`Restored ${rehydratedCount} secrets`);
-console.log(finalCode);  // Has real secrets again
-```
-
-## Multi-file sessions
-
-One session can handle multiple files. Same secret = same token across files:
-
-```typescript
-const session = createSession();
-
-// Both files use the same database password
-const config = session.tokenize(configCode, 'config.ts');
-const migrate = session.tokenize(migrateCode, 'migrate.ts');
-
-// The password token is identical in both outputs
-// Claude can see they use the same credential
-```
-
-## Performance
-
-| Operation | 100 lines | 1,000 lines | 10,000 lines |
-|-----------|-----------|-------------|--------------|
-| Scan | ~5ms | ~50ms | ~200ms |
-| Tokenize | ~2ms | ~10ms | ~50ms |
-| Rehydrate | ~1ms | ~5ms | ~20ms |

@@ -17,15 +17,15 @@ Takumo scans your code to find secrets. The code is processed in memory, never s
 </Accordion>
 
 <Accordion title="What AI providers are supported?">
-Any provider with an HTTP API. Anthropic and OpenAI are the primary targets. The gateway proxies requests transparently. It doesn't care what's on the other end. If your AI tool sends HTTP requests, Takumo can sit in front of it.
+Anthropic and OpenAI.
 </Accordion>
 
 <Accordion title="Does it work with streaming responses?">
-Yes. SSE (Server-Sent Events) streaming is fully supported. Tokens in streamed responses are rehydrated as chunks arrive. You don't need to buffer the full response. The rehydration pipeline handles partial token matches across chunk boundaries.
+Yes. SSE (Server-Sent Events) streaming is supported. Tokens in streamed responses are restored as chunks arrive. When Sentinel is on, the gateway holds the whole streamed response until the scan passes.
 </Accordion>
 
 <Accordion title="What's the latency overhead?">
-Around 3ms per request after the first request. The first request in a session has additional overhead for key exchange and vault initialization. After that, it's just pattern matching and string replacement. You won't notice it.
+The gateway adds a small overhead for pattern matching and string replacement. We do not publish a latency figure.
 </Accordion>
 
 <Accordion title="Can I use my own AI provider API key?">
@@ -33,17 +33,17 @@ Yes. Takumo passes your provider API key through to the upstream provider. Takum
 </Accordion>
 
 <Accordion title="What happens if Takumo goes down?">
-The gateway returns `503 Service Unavailable`. Your AI tool's built-in retry logic handles it. No data is lost, no secrets are exposed. When the gateway recovers, requests resume normally. If you need guaranteed uptime, deploy on-prem so you control the infrastructure.
+If the gateway or a service it depends on is unavailable, requests fail with a 503 or a connection error. Nothing reaches the provider without passing the gateway. When the gateway recovers, requests resume normally. If you need guaranteed uptime, deploy on-prem so you control the infrastructure.
 </Accordion>
 
 <Accordion title="Is there an SLA?">
-Custom plans include a 99.9% uptime SLA. Free, Pro, and Enterprise plans are best-effort with historically high availability but no contractual guarantee. Contact sales for SLA details.
+Contact sales for service level details.
 </Accordion>
 
 <Accordion title="What's the difference between SaaS and On-Prem?">
 **SaaS:** Takumo hosts the gateway and coordinator. Your tools connect to `gateway.takumo.io`. We handle updates, scaling, and availability. You handle nothing.
 
-**On-Prem:** You deploy the gateway and coordinator in your own Kubernetes cluster. Same software, your infrastructure. You handle updates (Helm chart), scaling (HPA), and availability. Secrets never leave your network.
+**On-Prem:** You deploy the gateway and coordinator in your own Kubernetes cluster. Same software, your infrastructure. You handle updates (Helm chart), scaling (HPA), and availability. Detected secrets never leave your network.
 </Accordion>
 
 ## Extension (Studio)
@@ -61,7 +61,7 @@ No. Demo mode activates automatically on first install when no API key is config
 </Accordion>
 
 <Accordion title="How does the extension authenticate?">
-Device flow. Run **Takumo: Sign In with Browser**. The extension opens your browser, shows a code, and you approve the device on cloud.takumo.io. Credentials are stored in your OS keychain via VS Code's SecretStorage API. Never written to disk in plaintext.
+Device flow. Run **Takumo: Sign In with Browser**. The extension opens your browser, shows a code, and you approve the device on cloud.takumo.io. The daemon stores the API key in a credentials file that only your user can read (mode 0600 on macOS and Linux).
 </Accordion>
 
 <Accordion title="What happens if the daemon crashes?">
@@ -83,7 +83,7 @@ Yes. Create rules in the dashboard under Rules, or directly from the extension b
 </Accordion>
 
 <Accordion title="How does Sentinel work on pull requests?">
-Install the Takumo GitHub App on your organization. When a PR is opened or updated, the webhook triggers a Sentinel scan of the diff. Detections appear as check run annotations directly on the PR.
+Install the Takumo GitHub App on your organization. When a PR is opened or updated, the webhook triggers a check. Policy secret rules read the added lines, and matches appear in the check and in a PR comment.
 </Accordion>
 
 ## Brain Intelligence
@@ -99,7 +99,7 @@ After you connect a repo (via GitHub, GitLab, or Bitbucket integration), Brain I
 ## Streaming
 
 <Accordion title="What is Takumo Stream?">
-An event pipeline that routes detection events to external destinations. Set up destinations (webhooks, Slack channels, email), create subscriptions with filters (by event type, severity, repo), and monitor delivery in the dashboard. Useful for alerting, compliance logging, and integration with external tools.
+An event pipeline that routes detection events to external destinations. Set up destinations (Splunk HEC, Datadog Logs, New Relic Logs, Elasticsearch or a webhook), and subscriptions with filters by minimum severity, category and rule id, and monitor delivery in the dashboard. Useful for alerting, compliance logging, and integration with external tools.
 </Accordion>
 
 <Accordion title="Where does streaming data go?">

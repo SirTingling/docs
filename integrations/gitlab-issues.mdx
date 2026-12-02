@@ -55,7 +55,7 @@ When Takumo detects an issue that meets your notification threshold:
 
 ## Health check
 
-Takumo verifies the connection by calling `GET https://gitlab.com/api/v4/user` with the `PRIVATE-TOKEN` header. For self-hosted instances, the health check targets your custom instance URL. If the token is invalid or expired, the integration is marked as disconnected.
+Takumo verifies the token by calling `GET https://gitlab.com/api/v4/user` with the `PRIVATE-TOKEN` header. If it fails, the integration shows an error.
 
 ---
 
@@ -72,7 +72,7 @@ Takumo verifies the connection by calling `GET https://gitlab.com/api/v4/user` w
 
 | | GitLab (Source Code) | GitLab Issues |
 |---|---------------------|---------------|
-| **Purpose** | MR checks, repo scanning, Brain indexing | Issue tracking from findings |
+| **Purpose** | MR checks, repo scanning | Issue tracking from findings |
 | **Auth** | PAT with `api` + `read_repository` | PAT with `api` |
 | **Scope** | Repository content, merge requests, webhooks | Issues only |
 
@@ -82,8 +82,8 @@ You can use both simultaneously. The source code integration handles scanning; t
 
 ## Limitations
 
-- **One project per org**: All Takumo issues go to a single GitLab project. Use GitLab triage policies for further routing.
-- **No bidirectional sync**: Closing the GitLab issue does not automatically resolve the Takumo issue (webhook support planned).
+- **Default project**: A default project is set per org. You can pick another project when you create a ticket by hand.
+- **Status sync**: Closing or reopening a GitLab issue updates the Takumo issue when the project's GitLab webhook sends issue events.
 - **Self-hosted must be reachable**: Your GitLab instance must be accessible from Takumo Cloud (or from your on-prem deployment).
 
 ---

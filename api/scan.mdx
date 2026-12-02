@@ -97,7 +97,7 @@ result = requests.post(
 | `severity` | string | `Info`, `Low`, `Medium`, `High`, or `Critical` |
 | `message` | string | Human-readable description |
 | `line` | number or null | Line number (1-indexed) |
-| `column` | number or null | Column number (1-indexed) |
+| `column` | number or null | Column number (zero based, or null when the rule gives none) |
 | `fix_suggestion` | string | Suggested fix |
 
 ## Minimal request

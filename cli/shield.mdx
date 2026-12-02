@@ -1,133 +1,62 @@
 ---
 title: shield
-description: Full AI round-trip with protection
+description: Tokenize files and write shielded copies
 icon: "shield"
 ---
 
 # shield
 
-The main command. Tokenizes your code, sends it to Claude with your prompt, and rehydrates the response.
+Detects secrets in one or more files and tokenizes them. The `shield` command does not call an AI provider and does not restore tokens.
 
 ## Usage
 
 ```bash
-takumo-aegis shield <file> --prompt <prompt> [options]
-```
-
-## Setup
-
-Set your Anthropic API key:
-
-```bash
-export ANTHROPIC_API_KEY=sk-ant-api03-...
+takumo-aegis shield <files...> [options]
 ```
 
 ## Examples
 
-**Basic usage:**
+**Print the tokenized result:**
 
 ```bash
-takumo-aegis shield ./api.ts --prompt "Add error handling"
+takumo-aegis shield ./api.ts
 ```
 
-**Save to a new file:**
+**Write a `.shielded` copy next to each file:**
 
 ```bash
-takumo-aegis shield ./api.ts --prompt "Add TypeScript types" --output ./api.typed.ts
+takumo-aegis shield ./api.ts ./config.ts --output
 ```
 
-**See what's happening:**
-
-```bash
-takumo-aegis shield ./config.ts --prompt "Add validation" --verbose
-```
-
-```
-→ Scanning config.ts
-  Found 4 secrets
-
-→ Tokenizing
-  config.ts: 847 bytes → 892 bytes (4 tokens)
-
-→ Sending to Claude (claude-sonnet-4-20250514)
-  Prompt: "Add validation"
-
-→ Received response
-  1,247 bytes
-
-→ Rehydrating
-  Restored 4 tokens
-
-✓ Done
-```
+This writes `api.ts.shielded` and `config.ts.shielded`. The original files are not changed.
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--prompt, -p <text>` | What you want Claude to do (required) |
-| `--output, -o <file>` | Write result to file instead of stdout |
-| `--model <model>` | Claude model to use (default: `claude-sonnet-4-20250514`) |
-| `--verbose, -v` | Show progress details |
+| `--output, -o` | Write tokenized output to files suffixed with `.shielded` |
+| `--format <text\|json\|sarif>` | Output format (default: `text`) |
+| `--strict` | Exit with code 2 if any file is skipped (binary, permission denied) |
 
 ## What happens
 
 <Steps>
   <Step title="Detect">
-    Find secrets in your code
+    Find detected secrets in each file
   </Step>
   <Step title="Tokenize">
-    Replace secrets with tokens
-  </Step>
-  <Step title="Send">
-    Send tokenized code + prompt to Claude
-  </Step>
-  <Step title="Receive">
-    Get Claude's response (still tokenized)
-  </Step>
-  <Step title="Rehydrate">
-    Swap tokens back to real secrets
+    Replace them with tokens
   </Step>
   <Step title="Output">
-    Print or save the final code
+    Print the result, or write the `.shielded` copy
   </Step>
 </Steps>
 
-Your secrets never leave your machine. Claude only sees tokens.
-
-## Prompt tips
-
-Be specific:
-
-```bash
-# Good
---prompt "Add try/catch blocks around the database calls and log errors"
-
-# Less good
---prompt "Make it better"
-```
-
-Reference specific things:
-
-```bash
---prompt "The function on line 45 throws if the API returns null. Handle that case."
-```
+The detected secrets stay on your machine. The CLI makes no network call.
 
 ## Error handling
 
 | Error | What to do |
 |-------|------------|
-| `ANTHROPIC_API_KEY not set` | Export your API key |
 | `File not found: ./foo.ts` | Check the path |
-| `No secrets detected` | File has no secrets (still works, just nothing to tokenize) |
-| `Rate limited` | Wait a minute, try again |
-| `Unknown tokens in response` | Claude hallucinated a token; those are left as-is with a warning |
-
-## Models
-
-Default is `claude-sonnet-4-20250514`. You can also use:
-
-```bash
---model claude-opus-4-20250514
---model claude-haiku-4-20250514
-```
+| No secrets detected | The file has nothing to tokenize, and the output matches the input |

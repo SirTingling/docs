@@ -12,17 +12,13 @@ The Takumo CLI provides three commands for working with secrets in your code.
 
 | Command | What it does |
 |---------|--------------|
-| [`scan`](/cli/scan) | Find secrets in files or directories |
+| [`scan`](/cli/scan) | Scan a directory for secrets in files with the listed extensions |
 | [`tokenize`](/cli/tokenize) | Output tokenized version of a file |
-| [`shield`](/cli/shield) | Full round-trip: tokenize → Claude → rehydrate |
+| [`shield`](/cli/shield) | Tokenize files, optionally writing `.shielded` copies |
 
 ## Basic usage
 
 ```bash
-# If installed in project
-npx takumo-aegis <command> [options]
-
-# If installed globally
 takumo-aegis <command> [options]
 ```
 
@@ -52,7 +48,7 @@ takumo-aegis shield ./api.ts --prompt "Add error handling"
 |------|---------|
 | `0` | Success (or no secrets found for `scan`) |
 | `1` | Secrets found (for `scan`) or error |
-| `2` | Invalid arguments |
+| `2` | Invalid arguments, or a file was skipped with `--strict` |
 
 Useful for CI:
 

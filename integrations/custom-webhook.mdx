@@ -4,7 +4,7 @@ description: Forward events to any HTTP endpoint via webhook
 icon: "plug"
 ---
 
-Forward security events to any HTTP endpoint. Use this integration when your destination isn't covered by a built-in provider, or when you need to feed events into a custom pipeline.
+Forward security events to an HTTPS endpoint by adding a webhook destination under Dashboard > Streaming. Use this integration when your destination isn't covered by a built-in provider, or when you need to feed events into a custom pipeline.
 
 ---
 
@@ -15,7 +15,7 @@ Forward security events to any HTTP endpoint. Use this integration when your des
     Create an HTTP endpoint that accepts POST requests with JSON payloads. The endpoint should return a `2xx` status code on success.
   </Step>
   <Step title="Connect in Takumo">
-    Go to **Dashboard > Integrations > Custom Webhook**. Enter your webhook URL and (optionally) an HMAC signing secret.
+    Go to **Dashboard > Integrations > Custom Webhook**. Enter your webhook URL and an HMAC signing secret.
   </Step>
   <Step title="Verify connection">
     Takumo sends a `HEAD` request to the webhook URL to verify reachability. No authentication is used for the health check.
@@ -29,7 +29,7 @@ Forward security events to any HTTP endpoint. Use this integration when your des
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | **Webhook URL** | URL | Yes | The HTTP endpoint to receive events (e.g. `https://api.example.com/webhooks/takumo`) |
-| **Signing Secret** | Password | No | Optional HMAC secret used to sign payloads for verification |
+| **Signing Secret** | Password | Yes | Required for webhook destinations in Streaming |
 
 ---
 
@@ -41,52 +41,36 @@ Takumo verifies the connection by sending a `HEAD` request to the webhook URL. N
 
 ## Payload signing
 
-If you provide a signing secret, Takumo signs every webhook payload using HMAC-SHA256. The signature is included in the `X-Takumo-Signature` header.
+Takumo sends `X-Takumo-Timestamp` and `X-Takumo-Signature-256`. The signature value is `sha256=` followed by the hex HMAC-SHA256 of the timestamp, a dot and the raw body.
 
 To verify:
 
 1. Read the raw request body
-2. Compute `HMAC-SHA256(secret, body)` using your signing secret
-3. Compare the hex digest with the `X-Takumo-Signature` header value
+2. Compute `HMAC-SHA256(secret, timestamp + "." + body)` using your signing secret
+3. Compare `sha256=` and the hex digest with the `X-Takumo-Signature-256` header value
 
 ```python
 import hmac
 import hashlib
 
-def verify_signature(body: bytes, secret: str, signature: str) -> bool:
-    expected = hmac.new(
-        secret.encode(), body, hashlib.sha256
+def verify_signature(body: bytes, secret: str, timestamp: str, signature: str) -> bool:
+    digest = hmac.new(
+        secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256
     ).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    return hmac.compare_digest("sha256=" + digest, signature)
 ```
-
-If no signing secret is configured, the `X-Takumo-Signature` header is omitted.
 
 ---
 
 ## Payload format
 
-Events are sent as JSON POST requests. Each payload includes:
-
-| Field | Description |
-|-------|-------------|
-| `event_type` | `secret_detection`, `sentinel_finding`, or `incident`. `policy_violation` is reserved and not sent for pull request policy checks yet. |
-| `timestamp` | ISO 8601 timestamp |
-| `severity` | `critical`, `high`, `medium`, or `low` |
-| `repository` | Repository where the event was detected |
-| `details` | Full event data |
-| `org_id` | Your Takumo org identifier |
+Events are sent as JSON POST requests. Each event is JSON with `event_id`, `org_id`, `severity`, `category`, `rule_id`, `title`, `description`, `detected_at`, `metadata`, `source_service` and `source_ref`. Categories are `SECRET_LEAK`, `VULNERABILITY`, `CODE_QUALITY`, `ARCH_DRIFT`, `POLICY_VIOLATION`, `PATTERN_DEVIATION` and `LICENSE_RISK`.
 
 ---
 
 ## Retry behavior
 
-If the endpoint returns a non-`2xx` status or the request times out, Takumo retries with exponential backoff:
-
-- 1st retry: 30 seconds
-- 2nd retry: 2 minutes
-- 3rd retry: 10 minutes
-- After 3 failures: the event is sent to the dead letter queue
+If the endpoint returns a non-`2xx` status or the request times out, Takumo retries with exponential backoff starting at about 1 second and capped at 1 minute, up to 5 attempts, then moves the event to the dead letter queue.
 
 Failed deliveries are visible in **Dashboard > Streaming > Dead Letter Queue**.
 

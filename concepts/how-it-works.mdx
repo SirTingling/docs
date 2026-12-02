@@ -13,10 +13,10 @@ icon: "zap"
     Code with secrets (API keys, passwords, connection strings)
   </Step>
   <Step title="Tokenize" icon="shield">
-    Takumo detects and replaces secrets with tokens
+    Takumo detects secrets and replaces the detected values with tokens
   </Step>
   <Step title="AI processes" icon="zap">
-    Claude/GPT sees only tokens, never real values
+    Claude/GPT sees tokens in place of detected secrets
   </Step>
   <Step title="Rehydrate" icon="key">
     Takumo restores tokens back to real secrets
@@ -27,7 +27,7 @@ icon: "zap"
 </Steps>
 
 1. You have code with secrets
-2. Takumo replaces secrets with tokens
+2. Takumo replaces detected secrets with tokens
 3. Tokenized code goes to Claude
 4. Claude responds (tokens still in place)
 5. Takumo swaps tokens back to real values
@@ -41,24 +41,24 @@ Takumo finds secrets three ways:
 
 **Context analysis**: Variables named `password`, `secret`, `api_key`, etc.
 
-**Config file parsing**: Special handling for `.env`, YAML, JSON, TOML files
+**Assignment patterns**: Including unquoted values in `.env` style files
 
-All detection happens locally. Nothing is sent anywhere during this step.
+With the CLI and Studio, detection runs on your machine. With the gateway, it runs in the gateway before the request is forwarded.
 
 ## Tokenization
 
 Each secret becomes a token with this format:
 
 <Card>
-  <code className="text-lg">__TAKUMO_v1_KEY_8f3a2b1c__</code>
+  <code className="text-lg">__TAKUMO_v1_KEY_105e896d2c63__</code>
 </Card>
 
 | Part | Example | Purpose |
 |------|---------|---------|
 | Prefix | `__TAKUMO_` | Identifies as a Takumo token |
 | Version | `v1` | For future compatibility |
-| Category | `KEY` | Type: KEY, SECRET, CONN, HOST, TOKEN, USER |
-| Hash | `8f3a2b1c` | First 8 chars of SHA-256 (unique per secret) |
+| Category | `KEY` | Type: KEY, SECRET, CONN, TOKEN, PKEY |
+| Hash | `105e896d2c63` | 12 hex characters of a salted SHA-256 fingerprint (unique per secret) |
 | Suffix | `__` | Closes the token |
 
 **Same secret = same token.** This matters because:
@@ -69,8 +69,8 @@ const primary = "postgres://admin:examplepass@db1:5432/app";
 const replica = "postgres://admin:examplepass@db1:5432/app";  // Same connection
 
 // Tokenized
-const primary = "__TAKUMO_v1_CONN_a1b2c3d4__";
-const replica = "__TAKUMO_v1_CONN_a1b2c3d4__";  // Same token!
+const primary = "__TAKUMO_v1_CONN_22c14f311a60__";
+const replica = "__TAKUMO_v1_CONN_22c14f311a60__";  // Same token!
 ```
 
 Claude can see they're the same connection without knowing the actual credentials.
@@ -98,13 +98,13 @@ When Claude responds, Takumo finds all tokens and swaps them back:
 
 ```typescript
 // Claude's response
-const url = `https://__TAKUMO_v1_HOST_abc123__/api/v1`;
-if (!__TAKUMO_v1_KEY_def456__) {
+const url = `https://__TAKUMO_v1_CONN_22c14f311a60__/api/v1`;
+if (!__TAKUMO_v1_KEY_f26c2f431a8f__) {
   throw new Error("Missing API key");
 }
 
 // After rehydration
-const url = `https://api.internal.company.com/api/v1`;
+const url = `https://api.example.com/api/v1`;
 if (!sk_live_abc123xyz) {
   throw new Error("Missing API key");
 }
@@ -116,7 +116,7 @@ If Claude hallucinates a token that doesn't exist in the vault, it's left as-is 
 
 | Guarantee | What it means |
 |-----------|---------------|
-| **No secret transmission** | Real values never leave your machine |
+| **No detected secret transmission** | With the CLI and Studio, detected values never leave your machine. With the gateway, they are replaced with tokens before the request reaches the AI provider |
 | **Deterministic tokens** | Same secret always produces same token (within a session) |
 | **One-way tokens** | Can't reverse a token without the session vault |
 | **Ephemeral sessions** | Vault only exists in memory during operation |

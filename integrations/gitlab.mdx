@@ -4,7 +4,7 @@ description: GitLab PAT integration for MR checks and scanning
 icon: "code"
 ---
 
-Connect GitLab to run Sentinel on merge requests, sync security features, and trigger Brain indexing. Works with GitLab.com and self-hosted instances.
+Connect GitLab to run Sentinel checks on merge requests and sync security features. Works with GitLab.com and self-hosted instances.
 
 ---
 
@@ -15,7 +15,7 @@ Connect GitLab to run Sentinel on merge requests, sync security features, and tr
     Go to **Dashboard > Integrations > GitLab** and click **Connect**. Enter a Personal Access Token (PAT) with `api` scope. For self-hosted instances, also enter your GitLab URL.
   </Step>
   <Step title="Select projects">
-    Takumo fetches all projects you have access to (minimum Reporter level). Select which projects to track.
+    Takumo fetches the projects you are a member of. Select which projects to track.
   </Step>
   <Step title="Configure webhook">
     Takumo registers a webhook on each selected project for push and merge request events.
@@ -57,8 +57,7 @@ Takumo syncs the following for each connected project:
 
 | Feature | What Takumo checks |
 |---------|-------------------|
-| **Branch protection** | Protected branches, required approvals, push rules |
-| **CODEOWNERS** | Parses `CODEOWNERS` file for ownership data |
+| **Branch protection** | Protected branches and required approvals |
 | **CI security** | Parses `.gitlab-ci.yml` for SAST, secret detection, dependency scanning jobs |
 | **Security findings** | Vulnerability scanning results (requires GitLab Ultimate) |
 
@@ -73,7 +72,7 @@ Takumo parses your `.gitlab-ci.yml` and detects:
 - Dependency scanning jobs
 - Container scanning jobs
 
-If these are missing, Takumo flags the gap in the repository's compliance score.
+If secret detection or dependency scanning jobs are missing, Takumo flags the gap in the repository's compliance data.
 
 ---
 
@@ -83,18 +82,12 @@ The number of GitLab projects you can connect depends on your Takumo plan. Proje
 
 ---
 
-## Brain indexing
-
-Push events to connected projects trigger incremental Brain re-indexing, the same as GitHub.
-
----
-
 ## Webhook events
 
 | Event | Action |
 |-------|--------|
 | Merge request (open, update) | Policy check + Sentinel review |
-| Push | Brain re-indexing + compliance sync |
+| Push | Compliance sync |
 | Pipeline completion | Update CI/CD metrics |
 
 ---

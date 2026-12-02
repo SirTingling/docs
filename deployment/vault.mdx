@@ -40,7 +40,7 @@ The Vault Service is a standalone Rust binary that exposes both HTTP and gRPC in
 | `server.shutdownTimeout` | Graceful shutdown seconds | `30` |
 | `vault.dbMaxConnections` | Database connection pool max | `20` |
 | `vault.dbAcquireTimeoutSecs` | Connection acquire timeout | `5` |
-| `vault.janitorIntervalSecs` | Stale fingerprint cleanup interval | `300` |
+| `vault.janitorIntervalSecs` | Janitor interval | `300` |
 | `vault.staleFingerprintDays` | Days before a fingerprint is considered stale | `90` |
 | `vault.rateLimitLookupPerSec` | Lookup rate limit | `1000` |
 | `vault.rateLimitStorePerSec` | Store rate limit | `100` |
@@ -77,7 +77,7 @@ resources:
 |--------|-----|-------------|
 | `cloud-database` | `database-url` | Postgres connection string (shared with Cloud API) |
 | `cloud-database` | `database-url-direct` | Direct Postgres connection (bypasses pooler) |
-| `vault-salt-kms` | `salt-kms` | KMS key for encrypting salt values |
+| `vault-salt-kms` | `salt-kms` | Hex secret of 32 characters or more that is combined with the stored salt. It is never stored in the database |
 
 The Vault Service uses the Cloud database. It reads/writes `VaultFingerprint`, `VaultSalt`, and `VaultSaltRotation` tables.
 
@@ -91,15 +91,15 @@ The Vault Service exposes 9 gRPC RPCs:
 
 | RPC | Description |
 |-----|-------------|
-| `StoreFingerprint` | Store a split-salt fingerprint for a detected secret |
-| `LookupFingerprint` | Check if a secret has been seen before |
-| `DeleteFingerprint` | Remove a fingerprint |
-| `RotateSalt` | Rotate the organization's salt key |
-| `GetSaltStatus` | Check salt rotation status |
-| `ListFingerprints` | List fingerprints for an organization |
-| `BatchStore` | Store multiple fingerprints in one call |
+| `Lookup` | Look up the token template for a secret fingerprint |
 | `BatchLookup` | Look up multiple fingerprints in one call |
-| `HealthCheck` | gRPC health check |
+| `Store` | Store a fingerprint to token template mapping |
+| `BatchStore` | Store multiple mappings in one call |
+| `Delete` | Delete a fingerprint mapping |
+| `GetStats` | Get vault statistics for an organization |
+| `GetSaltDb` | Get the database portion of the organization salt |
+| `RotateSalt` | Rotate the database portion of the organization salt |
+| `Health` | gRPC health check |
 
 ---
 
@@ -120,7 +120,7 @@ The Vault Service is lightweight. 2 replicas handle most workloads. Scale based 
 - **Memory**: Mostly connection pool overhead
 - **gRPC concurrency**: `maxConcurrentRpcs` limits in-flight requests (default 500)
 
-The janitor runs every 5 minutes to clean up fingerprints older than `staleFingerprintDays`.
+The janitor runs every 5 minutes. It clears idle rate limit windows and logs how many fingerprints are older than `staleFingerprintDays`. It does not delete them.
 
 ---
 

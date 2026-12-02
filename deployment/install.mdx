@@ -1,10 +1,10 @@
 ---
 title: Install
-description: Install the whole self-hosted Takumo stack with one chart and one script
+description: Install the self-hosted Takumo stack with one chart and one script
 icon: "download"
 ---
 
-The `takumo-onprem` chart installs the self-hosted stack as one Helm release: the dashboard, the gateway, the coordinator, the Sentinel content scanner, the vault and Brain. It ships `install.sh`, which installs the `takumo-rtb` license agent first as its own release, creates every Secret from files you name, runs a preflight check, installs the chart and then runs `helm test`.
+The `takumo-onprem` chart installs the self-hosted stack as one Helm release: the dashboard, the gateway, the coordinator, the Sentinel content scanner, the vault and Brain. It ships `install.sh`, which installs the `takumo-rtb` license agent first as its own release, creates the database, key, token and pull Secrets from files you name, runs a preflight check, installs the chart and then runs `helm test`.
 
 This page is the way to install. The per-chart steps in [On-Premises](/deployment/onprem) and [Self-Hosted Dashboard](/deployment/self-hosted-dashboard) stay available for installs that need a chart on its own.
 
@@ -20,8 +20,6 @@ This page is the way to install. The per-chart steps in [On-Premises](/deploymen
 | Browser steps | 3: issue the bootstrap token, create the first admin, create a join key | 3: download the license, create the first admin, create a join key |
 
 Both counts include creating the provider key Secret, which must exist before the install, and reading the setup token. They leave out creating the databases and writing the files in [Prepare the files](#prepare-the-files), issuing the deploy token, and the TLS Secret you create only if you bring your own certificate.
-
-Measured on a single-node kind cluster (arm64) with chart 0.1.4, the connected install took about 3.5 minutes from `helm pull` to the first admin signed in, and about 8 minutes to the first secret tokenized at the gateway. `install.sh install` alone took under 3 minutes. The air-gapped install took about 4 minutes to the first admin and about 6 minutes to the first secret tokenized, building the bundle included, and `install.sh install` alone took about 2 minutes. All times include the browser steps and creating a Takumo API key. The PostgreSQL server, the deploy token and the bootstrap token existed beforehand, and the time spent issuing the air-gapped license is not counted.
 
 ## Requirements
 
@@ -50,7 +48,7 @@ Set one of these in your values file:
   kubectl create secret tls <your-tls-secret> -n takumo --cert=tls.crt --key=tls.key
   ```
 
-<Warning>The dashboard's NetworkPolicy admits traffic only from the namespace named `ingress-nginx`. If your ingress controller runs in another namespace and your CNI enforces NetworkPolicy, requests time out.</Warning>
+<Warning>The dashboard's NetworkPolicy admits the ingress controller only from a namespace named `ingress-nginx`. If your ingress controller runs in another namespace and your CNI enforces NetworkPolicy, requests time out.</Warning>
 
 ## Prepare the files
 
@@ -203,7 +201,7 @@ The first two commands run on a machine with internet access. Everything after t
     bash takumo-onprem/install.sh bundle --arch amd64 --deploy-token-file deploy-token.txt --org <workspace-id>
     ```
 
-    It pulls every image the chart can run, the stream stack included, and writes `takumo-bundle-amd64.tar` with the images, the chart, `install.sh` and `MANIFEST.sha256`. If `cr.takumo.io` refuses the pull, the command stops with `not entitled` and names the plan and the deploy token as what to check.
+    It pulls the images the chart runs and writes `takumo-bundle-ARCH.tar` with a `MANIFEST.sha256`. If `cr.takumo.io` refuses the pull, the command stops with `not entitled` and names the plan and the deploy token as what to check.
 
     Copy `takumo-bundle-amd64.tar`, the `takumo-onprem` folder and your files into your network.
   </Step>
@@ -330,7 +328,7 @@ WARNING: sentinel-service is reachable from any pod in takumo on port 50051. Eit
 
 Each verdict ends with the check pod's start time in UTC. The warning does not stop the install. See [Network policy](/deployment/self-hosted-dashboard#network-policy).
 
-The check covers `sentinel-service` only. With `takumo-onprem` 0.1.8 or later (pull it with `--version 0.1.8`), Brain's Redis and Qdrant have NetworkPolicies of their own. On a CNI that enforces NetworkPolicy they admit only the pods below, from the release namespace, and refuse every other pod:
+The check covers `sentinel-service` only. Brain's Redis and Qdrant have NetworkPolicies of their own. On a CNI that enforces NetworkPolicy they admit only the pods below, from the release namespace, and refuse every other pod:
 
 | Service | Admits | Flag |
 |---------|--------|------|
@@ -345,7 +343,7 @@ qdrant:
     allowMonitoringNamespace: true
 ```
 
-With `takumo-onprem` 0.1.10 or later (pull it with `--version 0.1.10`), the vault and the stream stack follow the same rule: on a CNI that enforces NetworkPolicy they admit only the callers below and refuse every other pod. Before 0.1.10 the vault admitted any pod, and Stream Ingest and Stream Router admitted only a namespace named `takumo`.
+The vault and the stream stack follow the same rule: on a CNI that enforces NetworkPolicy they admit only the callers below and refuse every other pod.
 
 | Service | Admits | Port | Flag |
 |---------|--------|------|------|
@@ -367,9 +365,7 @@ takumo-stream-router:
     allowedIngressNamespaces: []
 ```
 
-### Tested with Cilium
-
-The NetworkPolicies in `takumo-onprem` 0.1.8 are tested on Cilium 1.20.5 on Talos 1.14.5 and Kubernetes 1.37.1, with kube-proxy kept (`kubeProxyReplacement: "false"`) and the Talos values from Sidero's [Deploying Cilium](https://docs.siderolabs.com/kubernetes-guides/cni/deploying-cilium) guide.
+### Cilium
 
 To move a running cluster to Cilium, start with `policyAuditMode: true` in the Cilium values. Cilium then reports each flow a policy would drop with the verdict `AUDIT` and drops nothing. When no flow your install needs is marked `AUDIT`, upgrade Cilium with `policyAuditMode: false` to enforce.
 
@@ -395,14 +391,14 @@ Every `FILE` flag takes a path, and `install.sh` never accepts a secret value. E
 | `bundle` | `--arch arm64` or `--arch amd64`, `--out DIR`, `--deploy-token-file FILE` with `--org ID`, `--source REGISTRY`, `--source-user USER` with `--source-token-file FILE` | Writes `takumo-bundle-ARCH.tar` for one architecture |
 | `load` | `--bundle FILE`, `--registry REG`, `--pull-registry REG`, `--registry-user USER` with `--registry-password-file FILE`, `--insecure` (plain HTTP, or no certificate checks), `--out DIR` | Verifies the bundle, pushes it to your registry, and writes `registry-values.yaml` and `registry-agent-values.yaml` |
 
-`install.sh` creates and replaces Secrets with `kubectl create` and `kubectl replace`, never `kubectl apply`, so no copy of a Secret lands in the `last-applied-configuration` annotation.
+`install.sh` writes Kubernetes Secrets with `kubectl create` and `kubectl replace`, not `kubectl apply`, so no copy of a Secret lands in the `last-applied-configuration` annotation.
 
 ## The gateway
 
 The chart exposes only the dashboard through the Ingress. The gateway is the `aegis-gateway` Service on port 8080 inside the cluster. Expose it the way you expose internal services, or forward a port to test it. See [Deploy the gateway](/deployment/onprem#deployment) for the port-forward tip.
 
 - On a fresh install the coordinator requires the `gateway:proxy` scope on every Takumo API key used through the gateway (`gatewayScope.require` is `true`). An upgrade keeps the value the install already has. See [Require the gateway scope](/deployment/onprem#require-the-gateway-scope).
-- The gateway replaces detected secrets in a request with tokens before it calls the provider. It does not block the request.
+- The gateway replaces detected secrets in a request with tokens before it calls the provider. A request is refused only if a detected secret cannot be tokenized.
 - The gateway trusts only public certificate authorities. A provider endpoint set with `aegis-shield.providers.anthropicUrl` or `aegis-shield.providers.openaiUrl` behind a private CA does not work yet. Each URL must be `https`, or plain `http` to `localhost` or `127.0.0.1`.
 
 ### Send a first request
@@ -427,7 +423,7 @@ In a second terminal, forward a local port to a gateway pod:
 kubectl port-forward -n takumo "$(kubectl get pod -n takumo -l app.kubernetes.io/name=aegis-shield,app.kubernetes.io/component!=redis --field-selector=status.phase=Running -o name | head -1)" 8080:8080
 ```
 
-With `takumo-onprem` 0.1.6 or later (pull it with `--version 0.1.6`), `kubectl port-forward -n takumo svc/aegis-gateway 8080:8080` works too: on a new install at once, and after an upgrade once you run `install.sh install` a second time, because the first run only relabels the gateway pods. Don't forward to `deploy/aegis-gateway`: its selector also matches the gateway's Redis pod, so the forward can land on Redis and fail.
+`kubectl port-forward -n takumo svc/aegis-gateway 8080:8080` works too: on a new install at once, and after an upgrade once you run `install.sh install` a second time, because the first run only relabels the gateway pods. Don't forward to `deploy/aegis-gateway`: its selector also matches the gateway's Redis pod, so the forward can land on Redis and fail.
 
 Then send a request that carries the example AWS key `AKIAIOSFODNN7EXAMPLE`:
 
@@ -439,7 +435,7 @@ curl -sS http://127.0.0.1:8080/v1/messages \
   -d '{"model":"claude-sonnet-4-5","max_tokens":64,"messages":[{"role":"user","content":"Store this key: AKIAIOSFODNN7EXAMPLE and reply ok"}]}'
 ```
 
-The answer is Anthropic's usual message. Before the gateway called Anthropic, it replaced the key with a token such as `__TAKUMO_v1_KEY_1a5d44a2dca1__`, so the provider receives the token and never the key.
+The answer is Anthropic's usual message. Before the gateway called Anthropic, it replaced the key with a token such as `__TAKUMO_v1_KEY_1a5d44a2dca1__`, so the provider receives the token in place of the key.
 
 ## Linkerd
 

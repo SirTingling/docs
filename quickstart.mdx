@@ -6,27 +6,13 @@ icon: "zap"
 
 # Quickstart
 
-This guide gets you from zero to protected in about 5 minutes.
+This guide takes you from zero to your first scan.
 
 ## 1. Install
 
 <Note>
-The Aegis CLI is currently in early access. If `npm install` reports the package isn't found, email [support@takumo.io](mailto:support@takumo.io) for preview access. A self-hosted gateway ([Install](/deployment/install)) accepts Takumo API keys too.
+The Aegis CLI is not published to a package registry yet. Email [support@takumo.io](mailto:support@takumo.io) for access. A self-hosted gateway ([Install](/deployment/install)) accepts Takumo API keys too.
 </Note>
-
-```bash
-npm install -g @takumo/aegis
-```
-
-<Accordion title="Using pnpm or yarn?">
-```bash
-# pnpm
-pnpm add -g @takumo/aegis
-
-# yarn
-yarn global add @takumo/aegis
-```
-</Accordion>
 
 ## 2. Create a test file
 
@@ -37,7 +23,7 @@ Make a file with some secrets:
 const config = {
   awsKey: "AKIAIOSFODNN7EXAMPLE",
   dbUrl: "postgres://admin:examplepass@prod.internal:5432/myapp",
-  stripeKey: "sk_test_EXAMPLEKEY123"
+  stripeKey: "sk_test_abc123EXAMPLEabc123EXAMPLE"
 };
 
 export default config;
@@ -46,7 +32,7 @@ export default config;
 ## 3. Scan for secrets
 
 ```bash
-npx takumo-aegis scan test-secrets.ts
+takumo-aegis scan test-secrets.ts
 ```
 
 Output:
@@ -63,49 +49,35 @@ Found 3 secrets:
 Run `takumo-aegis tokenize test-secrets.ts` to see tokenized output.
 ```
 
-## 4. See what Claude would receive
+## 4. See the tokenized copy
 
 ```bash
-npx takumo-aegis tokenize test-secrets.ts
+takumo-aegis tokenize test-secrets.ts
 ```
 
 Output:
 
 ```typescript
 const config = {
-  awsKey: "__TAKUMO_v1_KEY_8f3a2b1c__",
-  dbUrl: "__TAKUMO_v1_CONN_4d5e6f7a__",
-  stripeKey: "__TAKUMO_v1_KEY_1a2b3c4d__"
+  awsKey: "__TAKUMO_v1_KEY_105e896d2c63__",
+  dbUrl: "__TAKUMO_v1_CONN_e8c8f8d9f3ed__",
+  stripeKey: "__TAKUMO_v1_KEY_1897a69ef451__"
 };
 
 export default config;
 ```
 
-This is exactly what gets sent to the AI. No real secrets.
+This is the tokenized copy. It holds no detected secrets.
 
-## 5. Full round-trip with Claude
+## 5. Use the tokenized copy
 
-Set your API key:
-
-```bash
-export ANTHROPIC_API_KEY=sk-ant-api03-...
-```
-
-Run with a prompt:
+Save the tokenized output and use it in place of the original file:
 
 ```bash
-npx takumo-aegis shield test-secrets.ts --prompt "Add input validation and error handling"
+takumo-aegis tokenize test-secrets.ts > test-secrets.tokenized.ts
 ```
 
-What happens:
-1. Takumo detects 3 secrets
-2. Replaces them with tokens
-3. Sends tokenized code to Claude with your prompt
-4. Gets Claude's response (still has tokens)
-5. Swaps tokens back to real secrets
-6. Outputs the final code
-
-Your secrets never left your machine.
+The detected secrets never left your machine. The CLI does not restore tokens, so keep the original file.
 
 ---
 

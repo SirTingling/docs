@@ -1,0 +1,31 @@
+# Pattern ids from takumo-aegis-core src/detector/patterns.rs at takumo-aegis-shield a0397aabcdc14f752d6e7e62d079578e2868de07 (one per line).
+# Refresh: grep -E '^\s*id: "' patterns.rs | sed -E 's/.*id: "([^"]+)".*/\1/'
+aws-access-key-id
+aws-secret-access-key
+stripe-live-key
+stripe-test-key
+github-token
+slack-token
+npm-token
+postgres-uri
+mysql-uri
+mongodb-uri
+redis-uri
+anthropic-api-key
+openai-api-key
+github-fine-grained-token
+sendgrid-api-key
+google-api-key
+twilio-api-key
+twilio-secret
+auth-token-hex32
+password-assignment
+password-assignment-unquoted
+secret-assignment
+auth-token-assignment
+bearer-token-header
+basic-auth-header
+jwt-token
+private-key-pem
+private-key-assignment
+generic-api-key-assignment

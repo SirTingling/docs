@@ -37,7 +37,7 @@ A Workbench rule is a regular expression with a name, a severity and a message. 
 | **Comment lines** | A comment line starts with `#`, `//`, `/*` or `*` after any spaces. **Match comment lines** is on by default. Turn it off to skip them. |
 | **Pattern syntax** | Up to 1,000 characters. Look around and backreferences are not supported. A pattern that matches every line is refused. |
 
-A rule flags what its pattern matches. It finds the detected secrets and other values you describe, not every secret in your code.
+A rule flags what its pattern matches. It finds the detected secrets and other values you describe, and some formats are not detected.
 
 ---
 
@@ -167,7 +167,7 @@ A `422` `custom_rules_unscannable` can also mean your rules could not all be pre
 
 ### When a change takes effect
 
-A change to a policy or a rule reaches the gateway within about 70 seconds. Until then, requests are checked against the previous rules.
+A change to a policy or a rule reaches the gateway within about a minute. Until then, requests are checked against the previous rules.
 
 See [Error Codes](/reference/error-codes) for every gateway error.
 

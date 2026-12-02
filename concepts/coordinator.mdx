@@ -6,7 +6,7 @@ icon: "list"
 
 # Gateway Coordinator
 
-The coordinator manages fleet-wide operations. It connects gateways to the dashboard, sends each gateway its configuration version, ships audit events, and publishes detections to NATS.
+The coordinator manages fleet-wide operations. It connects gateways to the dashboard, sends each gateway its configuration version, ships audit events, and publishes detection events to NATS.
 
 ---
 
@@ -15,9 +15,9 @@ The coordinator manages fleet-wide operations. It connects gateways to the dashb
 | Job | Description |
 |-----|-------------|
 | **Audit shipping** | Collects audit events from gateways, writes to the database in configurable batches (default: 500 events per batch). |
-| **Config sync** | Sends the organization's configuration version to gateways when they connect and when it changes. Debounced at 500ms. Organization policies are not sent with it. The hosted gateway reads the Workbench rules in policies scoped to all repositories separately. See [Workbench](/dashboard/workbench#on-gateway-requests). |
-| **Health tracking** | Receives health reports from gateways every 30 seconds. Marks instances stale after 120 seconds without a report. |
-| **NATS publishing** | Publishes detection events to NATS JetStream for downstream processing. |
+| **Config sync** | Sends the organization's configuration version to gateways when they connect and when it changes. Organization policies are not sent with it. The hosted gateway reads the Workbench rules in policies scoped to all repositories separately. See [Workbench](/dashboard/workbench#on-gateway-requests). |
+| **Health tracking** | Receives health reports from gateways and marks instances stale when reports stop. |
+| **NATS publishing** | Publishes detection events to NATS. |
 
 ---
 

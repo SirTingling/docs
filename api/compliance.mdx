@@ -29,11 +29,11 @@ const result = await response.json();
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `frameworkId` | string | No | Filter by framework ID (e.g. `soc2`, `pci_dss`, `hipaa`, `iso27001`). Omit for all frameworks. |
+| `frameworkId` | string | No | Filter by framework ID (e.g. `soc2`, `pci_dss`, `nist_800_53`, `hipaa`). Omit for all frameworks. |
 
 ### Response
 
-Returns the latest snapshot per framework. No pagination. All matching snapshots are returned in a single response.
+Returns the latest snapshot per framework. No pagination. The latest snapshot for each matching framework is returned in a single response.
 
 ```json
 {
@@ -46,22 +46,12 @@ Returns the latest snapshot per framework. No pagination. All matching snapshots
       "totalControls": 21,
       "controlDetails": [
         {
-          "id": "CC6.1",
-          "name": "Logical access controls",
-          "status": "passed",
-          "evidence": [
-            "RBAC configured with 6 roles",
-            "SSO enforcement enabled",
-            "API keys scoped with least-privilege"
-          ]
+          "controlId": "CC6.1",
+          "status": "passing"
         },
         {
-          "id": "CC7.2",
-          "name": "System monitoring",
-          "status": "failed",
-          "gaps": [
-            "Slack notification channel not configured"
-          ]
+          "controlId": "CC7.2",
+          "status": "failing"
         }
       ],
       "snapshotDate": "2026-04-15T00:00:00.000Z"
@@ -84,12 +74,9 @@ Returns the latest snapshot per framework. No pagination. All matching snapshots
 
 ### Control detail object
 
-The `controlDetails` array contains objects with the following shape. The exact fields depend on whether the control passed or failed.
+The `controlDetails` array lists each control with `controlId` and `status` (`passing`, `failing` or `not_assessed`).
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | Control identifier (e.g. `CC6.1`) |
-| `name` | string | Human-readable control name |
-| `status` | string | `passed` or `failed` |
-| `evidence` | string[] | Evidence supporting a pass (when status is `passed`) |
-| `gaps` | string[] | What's missing (when status is `failed`) |
+| `controlId` | string | Control identifier (e.g. `CC6.1`) |
+| `status` | string | `passing`, `failing` or `not_assessed` |

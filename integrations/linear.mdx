@@ -1,6 +1,6 @@
 ---
 title: Linear
-description: Sync findings to Linear issues with team assignment
+description: Sync findings to Linear issues
 icon: "eye"
 ---
 
@@ -33,7 +33,7 @@ When Takumo detects a finding that meets your notification threshold:
    - **Description**: Full details in Markdown, including file location, detection context, and remediation guidance
    - **Priority**: Mapped from Takumo severity (Critical -> Urgent, High -> High, Medium -> Medium, Low -> Low)
    - **Labels**: `takumo`, severity level, category
-   - **Team**: Assigned based on your team mapping configuration
+   - **Team**: Your default Linear team
 
 2. Creates the issue via Linear's GraphQL API
 
@@ -48,19 +48,13 @@ When Takumo detects a finding that meets your notification threshold:
 | **Takumo -> Linear** | Finding created -> Linear issue created. Finding resolved -> Linear issue status updated. |
 | **Linear -> Takumo** | Linear issue state change (via webhook) -> Takumo finding status updated. |
 
-Linear workflow states are matched automatically. If your team uses custom states, Takumo maps them to the closest standard lifecycle stage (Backlog, In Progress, Done, Canceled).
+Takumo matches Linear workflow states by name (Backlog, Todo, Triage, In Progress, In Review, Done, Canceled). A state with another name is not synced.
 
 ---
 
 ## Team assignment
 
-Configure team mapping in **Dashboard > Integrations > Linear** after connecting:
-
-| Mapping rule | Example |
-|-------------|---------|
-| **By repository** | Findings in `frontend/*` repos go to the Frontend team |
-| **By severity** | Critical findings go to the Security team |
-| **Default team** | All unmatched findings go to a designated team |
+Choose a default Linear team. New issues go to that team.
 
 ---
 
@@ -87,14 +81,14 @@ The request uses the `Authorization` header with your API key. If the query succ
 | **Required permissions** | Full access |
 | **Auth method** | Bearer token (`Authorization: <key>`) |
 
-Credentials are stored encrypted. The API key is never displayed after initial setup.
+Credentials are stored encrypted.
 
 ---
 
 ## Limitations
 
 - **Personal API keys only**: OAuth app authorization is not currently supported.
-- **One workspace per connection**: Linear API keys are scoped to a single workspace. Connect multiple integrations for multiple workspaces.
+- **One workspace per connection**: A Linear API key belongs to one workspace.
 - **No attachment sync**: Code snippets are included in the issue description, not as attachments.
 
 ---

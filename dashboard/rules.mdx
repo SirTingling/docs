@@ -51,7 +51,7 @@ Notices appear on the GitHub check. On GitLab and Bitbucket the status descripti
 
 When you save a policy that is active, Takumo checks the open pull requests it can affect again. See [When a policy changes](/concepts/policies#when-a-policy-changes).
 
-The enforcement mode is derived from the first rule in the policy.
+The list shows the enforcement mode of the first rule. Each rule enforces its own action.
 
 ---
 
@@ -67,7 +67,7 @@ The enforcement mode is derived from the first rule in the policy.
   <Step title="Add rules">
     Add one or more rules to the policy. Each rule has a name, description, priority, criteria specific to the policy type, an enforcement action (block, warn, notify, monitor), and an enabled toggle.
 
-    The wizard offers criteria for CVSS thresholds, specific CVEs, secret types, finding age, fix availability, malicious package detection, scan freshness, license lists, inactivity, contributor minimums, downloads, and version lag. Policy checks currently evaluate only some of these. Secret rules read the lines a pull request adds. Other rules match on dependency manifest and lock file changes. CVSS, CVE, age, fix availability, scan freshness, inactivity (`maxInactivityMonths`), contributor and download criteria are saved but not evaluated yet. The malicious package, deprecated and version lag criteria match any lock file change and do not look up the package. License lists are not checked against real licenses, so license rules never match. The wizard marks every criterion it does not check as **Not checked yet**. A secret rule flags detected secrets on added lines, not every secret in your code: some formats are not detected yet, such as unquoted values in a `.env` file. A file with a secret-sounding name but no secret in its changes passes.
+    The wizard offers criteria for CVSS thresholds, specific CVEs, secret types, finding age, fix availability, malicious package detection, scan freshness, license lists, inactivity, contributor minimums, downloads, and version lag. Policy checks currently evaluate only some of these. Secret rules read the lines a pull request adds. Other rules match on dependency manifest and lock file changes. CVSS, CVE, age, fix availability, scan freshness, inactivity (`maxInactivityMonths`), contributor and download criteria are saved but not evaluated yet. The malicious package, deprecated and version lag criteria match any lock file change and do not look up the package. License lists are not checked against real licenses, so license rules never match. The wizard marks every criterion it does not check as **Not checked yet**. A secret rule flags detected secrets on added lines. Some formats are not detected yet: some formats are not detected yet, such as unquoted values in a `.env` file. A file with a secret-sounding name but no secret in its changes passes.
   </Step>
   <Step title="Set the scope">
     Apply the policy to all repositories, specific repositories by name, or repositories matching tags. Repository names match whatever their case, and the wizard suggests your connected repositories.
@@ -84,7 +84,7 @@ The enforcement mode is derived from the first rule in the policy.
     Takumo rejects a pattern that is empty, longer than 256 characters, starts with `/` or `!`, contains `..`, a backslash or a control character, has unbalanced `[ ] { } ( )`, or is not a valid glob. You can have up to 50 patterns per field. The wizard shows the problem under the field and blocks **Continue** until it is fixed, and Takumo checks the same rules when it saves. A policy whose filters match no file in a pull request still counts as evaluated.
   </Step>
   <Step title="Choose activation">
-    Activate immediately or save as draft. A grace period can be set, but enforcement starts immediately today.
+    Activate immediately or save as draft. A grace period can be set. A Block rule acts as Warn until it ends.
   </Step>
 </Steps>
 

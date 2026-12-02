@@ -6,7 +6,7 @@ icon: "cloud"
 
 # Windsurf
 
-Windsurf supports custom API endpoints. Set your Takumo gateway as the base URL, and Cascade, Flows, and inline edits are all protected.
+Requests Windsurf sends to a base URL you set go through the gateway, which tokenizes detected secrets.
 
 ## Setup
 
@@ -45,7 +45,7 @@ Everything works the same as before. You don't change how you use Windsurf.
 
 ### Cascade
 
-Ask Cascade to work on files that contain secrets. The gateway tokenizes outbound requests and rehydrates inbound responses.
+Ask Cascade to work on files that contain secrets. The gateway tokenizes detected secrets in outbound requests and rehydrates inbound responses.
 
 ```
 You: Add error handling to the API client
@@ -56,7 +56,7 @@ The AI never saw your real API keys or database URLs. You got working code back.
 
 ### Flows
 
-Multi-step Flows work transparently. The gateway maintains session state, so the same secret always gets the same token across all steps.
+Within one request, the same secret gets the same token.
 
 ```typescript
 // Step 1: AI refactors auth.ts, secrets tokenized
@@ -72,13 +72,13 @@ Select code, trigger an inline edit. The selected code is tokenized before it's 
 
 ```typescript
 // You select this line:
-const stripe = new Stripe("sk_test_abc123EXAMPLE");
+const stripe = new Stripe("sk_test_abc123EXAMPLEabc123EXAMPLE");
 
 // AI sees:
-const stripe = new Stripe("__TAKUMO_v1_KEY_d4e5f6__");
+const stripe = new Stripe("__TAKUMO_v1_KEY_2ba6411b25ce__");
 
 // You get back:
-const stripe = new Stripe("sk_test_abc123EXAMPLE");
+const stripe = new Stripe("sk_test_abc123EXAMPLEabc123EXAMPLE");
 if (!stripe) throw new Error("Stripe client failed to initialize");
 ```
 

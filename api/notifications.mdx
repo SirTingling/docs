@@ -1,10 +1,10 @@
 ---
 title: Notifications
-description: List, read, and stream notifications in real-time
+description: List, read, and stream notifications
 icon: "bell"
 ---
 
-The Notifications API lets you list notifications, mark them as read, get unread counts, subscribe to real-time events via SSE, and trigger weekly digest emails.
+The Notifications API lets you list notifications, mark them as read, get unread counts, stream notifications over SSE, and trigger weekly digest emails.
 
 Most endpoints use **session cookie** authentication (the same cookie set when a user signs in to the dashboard). The digest endpoint uses **API key** authentication.
 
@@ -184,7 +184,7 @@ curl https://cloud.takumo.io/api/v1/notifications/unread-count \
 
 ## GET /api/v1/notifications/stream
 
-Subscribe to real-time notifications via Server-Sent Events (SSE). Backed by Redis pub/sub on the channel `notifications:{orgId}`.
+Streams notifications over Server-Sent Events (SSE) when Redis pub/sub is configured. Otherwise poll the list endpoint.
 
 **Auth:** Session cookie (EventSource does not support custom headers, so API key auth is not available for this endpoint)
 
@@ -194,7 +194,7 @@ Subscribe to real-time notifications via Server-Sent Events (SSE). Backed by Red
 - Sends heartbeat pings every 30 seconds to keep the connection alive.
 - User-targeted notifications for other users are filtered out server-side.
 - Maximum 500 concurrent SSE connections per pod. Returns `503` with `Retry-After: 30` if the limit is reached.
-- Returns `501` if Redis pub/sub is not available (fall back to polling the list endpoint).
+- Returns `204` if Redis pub/sub is not available (fall back to polling the list endpoint).
 
 ### Event format
 

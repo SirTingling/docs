@@ -4,7 +4,7 @@ description: AI-powered code pattern analysis
 icon: "zap"
 ---
 
-The Brain dashboard gives you visibility into how Takumo's AI understands your codebase: patterns detected, security posture scoring, and contextual intelligence.
+Brain is coming soon on Takumo Cloud. This page describes what the Brain dashboard shows once it runs.
 
 ---
 
@@ -54,34 +54,21 @@ Patterns start as **pending**. You can:
 - **Reject**: Brain ignores it going forward
 - **Edit**: Adjust the pattern description or category
 
-Approved patterns improve Sentinel's accuracy, because it can reference your team's conventions when reviewing code.
+
 
 ---
 
 ## Security posture
 
-The posture page aggregates Brain's findings into a security score per repository:
-
-- **A** (90-100): Strong patterns, consistent error handling, no known anti-patterns
-- **B** (70-89): Mostly good, some areas for improvement
-- **C** (50-69): Significant gaps in security patterns
-- **D** (below 50): Critical issues detected
+The posture page shows a score and a Strong, Moderate or Needs Attention zone.
 
 Each factor contributing to the score is listed with remediation guidance.
 
 ---
 
-## Break-glass
+## Break glass
 
-Emergency override for Brain analysis. If Brain is producing incorrect pattern matches or interfering with a critical deployment:
-
-1. Go to **Brain > Break-glass**
-2. Toggle **Disable Brain analysis** for the affected repo
-3. Set a time limit (1 hour, 4 hours, 24 hours, or until manually re-enabled)
-
-Break-glass events are logged in the audit log.
-
-<Warning>Break-glass disables Brain context for the selected repo. AI tools and Sentinel will operate without pattern context until Brain is re-enabled.</Warning>
+The break glass page is a log of break glass decisions. Each entry shows the event and a hashed actor ID.
 
 ---
 

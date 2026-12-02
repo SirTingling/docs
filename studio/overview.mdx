@@ -6,9 +6,9 @@ icon: "terminal"
 
 # Takumo Studio
 
-Real-time code scanning, secret detection, AI transforms, and Brain intelligence, inside your editor.
+Code scanning, secret detection and AI transforms, inside your editor.
 
-Takumo Studio is a VS Code extension that connects to a local daemon process. Everything runs on your machine. Your code never leaves unless you explicitly send it to an AI.
+Takumo Studio is a VS Code extension that connects to a local daemon process. Scanning runs on your machine. AI transforms send code through the gateway, with detected secrets tokenized.
 
 ---
 
@@ -17,13 +17,13 @@ Takumo Studio is a VS Code extension that connects to a local daemon process. Ev
 | Feature | What happens |
 |---------|-------------|
 | **Scanning** | Sentinel rules run on every save. Issues show as inline diagnostics. |
-| **Secret detection** | 30+ patterns caught in real time. Quick-fix replaces with env vars. |
+| **Secret detection** | The patterns on [Supported Patterns](/patterns/supported). Quick-fix replaces with env vars. |
 | **AI transforms** | Select code with issues → AI rewrites it → preview diff → apply or dismiss. |
 | **Brain context** | Workspace-aware intelligence: relevant functions, patterns, boundaries. |
 | **Paste interception** | AI-generated pastes are auto-scanned for secrets and vulnerabilities. |
-| **Incidents** | Real-time notifications when your org has security violations. |
-| **Custom rules** | Create Sentinel rules from selected code. Syncs to your team. |
-| **Policies** | Org-managed settings pushed to all members. Lock indicators on forced settings. |
+| **Incidents** | Notifications when your org has critical violations. |
+| **Custom rules** | Rules you write for Sentinel. |
+| **Policies** | The daemon fetches organization settings every 5 minutes. |
 
 ---
 
@@ -51,7 +51,7 @@ graph LR
     C --> G[Aegis Shield]
 ```
 
-The extension is the UI layer. The daemon does the work. All communication is local HTTP and WebSocket on `127.0.0.1:19532`.
+The extension is the UI layer. The daemon does the work. The extension talks to the daemon over local HTTP and WebSocket on `127.0.0.1:19532`. The daemon calls Takumo Cloud and Aegis Shield over HTTPS.
 
 ---
 
@@ -65,10 +65,10 @@ The extension is the UI layer. The daemon does the work. All communication is lo
     First 5 minutes after install
   </Card>
   <Card title="Scanning" icon="scan" href="/studio/scanning">
-    How real-time scanning works
+    How scanning works
   </Card>
   <Card title="Secret Detection" icon="key" href="/studio/secrets">
-    30+ secret patterns with language-aware quick fixes
+    The patterns on Supported Patterns, with quick fixes
   </Card>
   <Card title="AI Transforms" icon="wand" href="/studio/transforms">
     AI-powered code rewriting with diff preview

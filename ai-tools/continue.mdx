@@ -6,7 +6,7 @@ icon: "play"
 
 # Continue.dev
 
-Continue is open source and lets you configure custom provider endpoints. Point it at your Takumo gateway and every request to an Anthropic or OpenAI model is protected.
+Continue is open source and lets you configure custom provider endpoints. Point it at your Takumo gateway and requests to an Anthropic or OpenAI model go through the gateway, which tokenizes detected secrets.
 
 ## Setup
 
@@ -45,7 +45,7 @@ Continue is open source and lets you configure custom provider endpoints. Point 
     }
     ```
 
-    Continue's Anthropic provider always sends `apiKey` as `x-api-key` and won't send a request without it, and the gateway doesn't accept a Takumo API key in `x-api-key`. So put your Anthropic API key in `apiKey` and your Takumo API key in the `Authorization` header under `requestOptions`. The gateway authenticates you with the Takumo API key and calls Anthropic with your Anthropic key.
+    The gateway reads your Takumo API key only from `Authorization: Bearer`. So put your Anthropic API key in `apiKey` and your Takumo API key in the `Authorization` header under `requestOptions`. The gateway authenticates you with the Takumo API key and calls Anthropic with your Anthropic key.
 
     For OpenAI models:
 

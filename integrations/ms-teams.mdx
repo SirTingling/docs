@@ -4,7 +4,7 @@ description: Post security alerts to Teams channels via webhook
 icon: "bell"
 ---
 
-Post security alerts to Microsoft Teams channels. Takumo sends a message when a pull request check blocks or warns on a policy at or above your organization's minimum severity.
+Post security alerts to Microsoft Teams channels. Takumo sends a message for new Issues, unmanaged secrets, and pull request policy violations (block or warn) at or above your organization's minimum severity. Requires a Pro plan or higher.
 
 ---
 
@@ -17,11 +17,8 @@ Post security alerts to Microsoft Teams channels. Takumo sends a message when a 
   <Step title="Add to Takumo">
     Go to **Dashboard > Integrations > Microsoft Teams**. Paste the webhook URL (starts with `https://outlook.office.com/webhook/...`).
   </Step>
-  <Step title="Choose alert types">
-    Select which events trigger Teams messages:
-    - Security violations (secret exposure, vulnerabilities)
-    - Policy violations (block or warn results at or above the minimum severity set for your organization)
-    - Critical incidents
+  <Step title="Set the minimum severity">
+    Takumo sends every Issue, unmanaged secret and block or warn violation that meets the minimum severity set in **Settings > Notifications**.
   </Step>
 </Steps>
 
@@ -45,7 +42,7 @@ Messages use the [Office 365 MessageCard format](https://learn.microsoft.com/en-
 
 ## How it works
 
-Takumo stores the webhook URL encrypted in the `Integration` record. When a matching event occurs:
+Takumo keeps the webhook URL on your organization settings and in the integration record. When a matching event occurs:
 
 1. The notification system checks if Teams is configured for the org
 2. Formats the message as an Office 365 MessageCard payload
@@ -77,8 +74,6 @@ If the POST succeeds, the integration shows as connected. No authentication head
 | **Type** | Incoming Webhook URL |
 | **Format** | `https://outlook.office.com/webhook/...` |
 | **Auth method** | None (URL acts as the credential) |
-
-The webhook URL is stored encrypted. It is never displayed after initial setup.
 
 ---
 

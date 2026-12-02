@@ -6,7 +6,7 @@ icon: "play"
 
 # Cursor
 
-Cursor supports custom API endpoints. Set your Takumo gateway as the base URL, and every Chat, Composer, and inline edit request gets protected.
+Cursor has an Override OpenAI Base URL setting. Requests Cursor sends to that URL go through the gateway, which tokenizes detected secrets.
 
 ## Setup
 
@@ -60,14 +60,14 @@ The AI never saw your real database URL. You got working code back with the real
 
 ### Composer
 
-Multi-file edits work the same way. Every file Cursor sends to the AI goes through the gateway first.
+Multi-file edits work the same way. Requests Cursor sends to the base URL go through the gateway first.
 
 ```
 You: Refactor authentication across these files
      @auth.ts @middleware.ts @routes/login.ts
 ```
 
-All secrets across all three files are tokenized. Same secret in different files gets the same token, so the AI understands they're connected.
+Detected secrets across all three files are tokenized. Same secret in different files gets the same token, so the AI understands they're connected.
 
 ### Inline edits
 
@@ -75,13 +75,13 @@ Select code, press `Cmd + K` / `Ctrl + K`, describe the change. The selected cod
 
 ```typescript
 // You select this line:
-const stripe = new Stripe("sk_test_abc123EXAMPLE");
+const stripe = new Stripe("sk_test_abc123EXAMPLEabc123EXAMPLE");
 
 // AI sees:
-const stripe = new Stripe("__TAKUMO_v1_KEY_d4e5f6__");
+const stripe = new Stripe("__TAKUMO_v1_KEY_2ba6411b25ce__");
 
 // You get back:
-const stripe = new Stripe("sk_test_abc123EXAMPLE");
+const stripe = new Stripe("sk_test_abc123EXAMPLEabc123EXAMPLE");
 if (!stripe) throw new Error("Stripe client not initialized");
 ```
 

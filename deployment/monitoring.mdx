@@ -23,7 +23,7 @@ helm install takumo-monitoring prometheus-community/kube-prometheus-stack \
   --set grafana.sidecar.dashboards.searchNamespace=ALL
 ```
 
-The `--version 72.6.2` pin is deliberate: it is the kube-prometheus-stack version Takumo's own monitoring chart depends on. Newer releases exist. Move to one only after checking its upgrade notes. `--create-namespace` creates the `takumo` namespace if it doesn't exist yet and does nothing if it does. The two `NilUsesHelmValues=false` flags make Prometheus pick up every ServiceMonitor and PrometheusRule, not only those labelled with this release. `searchNamespace=ALL` lets the Grafana sidecar load dashboard ConfigMaps from any namespace. If the cluster already has the Prometheus Operator CRDs (for example from an earlier install), Helm 4 stops with a CRD `conflict occurred while applying object` error; add `--skip-crds` to the install. If you already run Prometheus Operator, skip this step and make sure its selectors match the Takumo resources, or set `serviceMonitor.additionalLabels` to the labels it selects.
+The `--version` pin keeps the install repeatable. Takumo's own monitoring chart depends on kube-prometheus-stack 92.16.2. Newer releases exist. Move to one only after checking its upgrade notes. `--create-namespace` creates the `takumo` namespace if it doesn't exist yet and does nothing if it does. The two `NilUsesHelmValues=false` flags make Prometheus pick up every ServiceMonitor and PrometheusRule, not only those labelled with this release. `searchNamespace=ALL` lets the Grafana sidecar load dashboard ConfigMaps from any namespace. If the cluster already has the Prometheus Operator CRDs (for example from an earlier install), Helm 4 stops with a CRD `conflict occurred while applying object` error; add `--skip-crds` to the install. If you already run Prometheus Operator, skip this step and make sure its selectors match the Takumo resources, or set `serviceMonitor.additionalLabels` to the labels it selects.
 
 ## Enabling metrics collection
 
@@ -83,8 +83,8 @@ The Grafana sidecar automatically picks up the ConfigMap. No manual import neede
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `aegis_secrets_detected_total` | Counter | Secrets found and tokenized |
-| `aegis_secrets_blocked_total` | Counter | Detected secrets kept from the AI provider: each distinct secret tokenized out of a request, a request refused because a detected secret could not be tokenized, or a response stopped because it carried a secret. On-prem usage reporting counts this one |
+| `aegis_detections_total` | Counter | Secrets detected, labeled by category and tenant |
+| `aegis_secrets_blocked_total` | Counter | Detected secrets kept from the AI provider. On-prem usage reporting counts this one |
 | `aegis_security_violations_total` | Counter | Policy violations detected |
 | `aegis_auth_failures_blocked_total` | Counter | Authentication failures blocked |
 
@@ -163,7 +163,6 @@ helm upgrade aegis-shield takumo/aegis-shield \
 |-------|----------|-----------|
 | `SecurityViolationSpike` | critical | Security violations exceed threshold for 3 minutes |
 | `BruteForceDetected` | critical | Auth failures exceed threshold for 2 minutes |
-| `SecretsLeaking` | critical | Secrets detected in outbound traffic for 1 minute |
 
 ### Pod health alerts
 
@@ -186,7 +185,7 @@ helm upgrade aegis-shield takumo/aegis-shield \
 
 ## Tuning alert thresholds
 
-All thresholds are configurable via Helm values:
+Most thresholds are configurable via Helm values:
 
 ```yaml
 alerting:

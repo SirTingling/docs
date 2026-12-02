@@ -51,7 +51,7 @@ This install has no Takumo license. A future release will require one. See docs.
 A service reads two things from the Kubernetes API with its own ServiceAccount: the `kube-system` namespace (your cluster's identity) and the license bundle. If a read fails:
 
 - A running pod keeps the stage it last read, moved on by the clock, for up to 72 hours. It shows at least WARNING, with the reason and the fix.
-- After 72 hours the pod is UNVERIFIED. A read failure alone never reaches LOCKED.
+- After 72 hours the pod is UNVERIFIED. A read failure alone does not reach LOCKED.
 - A pod that starts with a failing read stays not Ready for up to 600 seconds once enforcement is on, so a rollout stalls and the old pods keep serving. After that it becomes Ready in UNVERIFIED so the message reaches users. In this release it is Ready at once.
 - A service leaves UNVERIFIED within about a minute of its first successful read. It needs no restart.
 
@@ -71,10 +71,10 @@ This section describes what each service does once enforcement is on. In this re
 | `vault-service` | Writes are refused and reads are served. | Same as DEGRADED. | Same as DEGRADED. |
 | `brain-embedding`, `brain-indexer`, `brain-pattern`, `brain-query` | No change. | New work is refused. The indexer and embedding workers stop claiming jobs and the pattern job is skipped. | Same as UNVERIFIED. |
 | `takumo-stream-ingest` | No change. | No change. | New events are refused with 403. |
-| `takumo-stream-router` | No change. | No change. | Stops pulling and refuses replays. Messages wait in `TAKUMO_STREAM`, which keeps them for 7 days. |
+| `takumo-stream-router` | No change. | No change. | Stops pulling and refuses replays. Messages wait in `TAKUMO_STREAM`. |
 | `takumo-rtb` | Never refuses. | Never refuses. | Never refuses. |
 
-These actions are never refused at any stage: removing a member, revoking an API key or deploy token, signing out a session, SCIM deprovisioning, disconnecting an integration, and key revocations at the coordinator. Customer deletions in the Brain services keep running. At LOCKED, the dashboard still serves sign in, the License page, device sign-in for the CLI and extension, and the safety pages (members, API keys, deploy tokens, integrations, account, settings, Move to Takumo Cloud and streaming keys).
+Customer deletions in the Brain services keep running. At LOCKED, the dashboard still serves sign in, the License page, device sign-in for the CLI and extension, and the safety pages (members, API keys, deploy tokens, integrations, account, settings, Move to Takumo Cloud and streaming keys).
 
 <Warning>Once enforcement is on, DEGRADED's "no new sessions" cannot be enforced against someone who administers the cluster. The 14 day DEGRADED window bounds that. At LOCKED the gateway refuses its four routes whatever the auth setup.</Warning>
 

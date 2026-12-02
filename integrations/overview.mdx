@@ -4,7 +4,7 @@ description: Connect your tools to Takumo
 icon: "plug"
 ---
 
-Takumo integrates with your source control, CI/CD, messaging, issue tracking, SIEM, and secrets management tools. Connect them in **Dashboard > Integrations**.
+Takumo connects to source control, CI/CD, messaging, issue tracking and secrets tools. Security events stream to SIEM tools through Streaming destinations. Connect them in **Dashboard > Integrations**.
 
 ---
 
@@ -12,15 +12,14 @@ Takumo integrates with your source control, CI/CD, messaging, issue tracking, SI
 
 | Provider | What Takumo does |
 |----------|-----------------|
-| **[GitHub](/integrations/github)** | PR policy checks, Sentinel AI reviews, check runs, security alert ingestion, CI/CD pipeline analysis, push-triggered Brain indexing |
-| **[GitLab](/integrations/gitlab)** | MR policy checks, Sentinel AI reviews, security feature detection, CI analysis, push-triggered Brain indexing |
+| **[GitHub](/integrations/github)** | PR policy checks, optional Sentinel AI reviews, check runs, security alert ingestion |
+| **[GitLab](/integrations/gitlab)** | MR policy checks, Sentinel AI reviews, security feature detection, CI analysis |
 | **[Bitbucket](/integrations/bitbucket)** | PR build statuses, Sentinel AI reviews, push-triggered sync. Cloud and Server/Data Center supported |
 
 All three providers support:
 - **Sentinel on pull/merge requests**: AI code review with inline annotations
 - **Policy enforcement**: Block or warn based on custom rules
-- **Repository sync**: Branch protection, CODEOWNERS, security features
-- **Brain indexing**: Push events trigger incremental re-indexing
+- **Repository sync**: Branch protection and security features; CODEOWNERS for GitHub and Bitbucket Cloud
 
 ---
 
@@ -28,12 +27,12 @@ All three providers support:
 
 | Provider | What Takumo does |
 |----------|-----------------|
-| **[GitHub Actions](/integrations/github-actions)** | Workflow security analysis, credential detection in workflow files |
-| **[Jenkins](/integrations/jenkins)** | Pipeline security analysis, credential detection in Jenkinsfiles, webhook-based scanning |
-| **[GitLab CI](/integrations/gitlab-ci)** | Pipeline stage analysis, security job detection in `.gitlab-ci.yml` |
+| **[GitHub Actions](/integrations/github-actions)** | Reads your workflows and their runs |
+| **[Jenkins](/integrations/jenkins)** | Reads Jenkinsfiles and checks for security scanning steps, approval gates and credentials binding |
+| **[GitLab CI](/integrations/gitlab-ci)** | Reads your pipelines and checks `.gitlab-ci.yml` for security scanning jobs |
 | **CircleCI** | _Coming soon_ |
 
-CI/CD analysis is also built into the GitHub, GitLab, and Bitbucket source code integrations for their native pipeline systems.
+CI/CD analysis comes from the GitHub Actions, GitLab CI and Jenkins integrations.
 
 ---
 
@@ -51,7 +50,7 @@ CI/CD analysis is also built into the GitHub, GitLab, and Bitbucket source code 
 | Provider | What Takumo does |
 |----------|-----------------|
 | **[Jira](/integrations/jira)** | Creates tickets from security issues, bidirectional status sync |
-| **[Linear](/integrations/linear)** | Syncs findings to Linear issues with team assignment |
+| **[Linear](/integrations/linear)** | Syncs findings to Linear issues |
 | **[PagerDuty](/integrations/pagerduty)** | Creates incidents from findings with bidirectional status sync |
 | **[GitHub Issues](/integrations/github-issues)** | Creates GitHub issues directly from scan findings |
 | **[GitLab Issues](/integrations/gitlab-issues)** | Creates GitLab issues directly from scan findings |
@@ -61,20 +60,20 @@ CI/CD analysis is also built into the GitHub, GitLab, and Bitbucket source code 
 
 ## SIEM & monitoring
 
-<Note>Splunk, Datadog, and Elasticsearch integrations require an Custom plan.</Note>
+<Note>Splunk, Datadog, and Elasticsearch integrations require a Custom plan.</Note>
 
 | Provider | What Takumo does |
 |----------|-----------------|
-| **[Splunk](/integrations/splunk)** | Streams security events to Splunk via HTTP Event Collector |
+| **[Splunk](/integrations/splunk)** | Sends security events to Splunk through a Streaming destination of type Splunk HEC. The Integrations entry checks the endpoint |
 | **[Datadog](/integrations/datadog)** | Sends security metrics and events to Datadog |
 | **[Elasticsearch](/integrations/elasticsearch)** | Indexes security events into Elasticsearch or OpenSearch |
-| **[Custom Webhook](/integrations/custom-webhook)** | Forwards events to any HTTP endpoint with optional HMAC signing |
+| **[Custom Webhook](/integrations/custom-webhook)** | Forwards events to any HTTP endpoint with HMAC signing |
 
 ---
 
 ## Secrets management
 
-<Note>Secrets management integrations require an Custom plan.</Note>
+<Note>Secrets management integrations require a Custom plan.</Note>
 
 | Provider | What Takumo does |
 |----------|-----------------|
@@ -85,7 +84,7 @@ CI/CD analysis is also built into the GitHub, GitLab, and Bitbucket source code 
 
 ## Event streaming
 
-For custom integrations beyond the built-in providers, use the [Stream pipeline](/concepts/streaming). Create webhook destinations that receive events for detections, Sentinel findings, and incidents.
+For custom integrations beyond the built-in providers, use the [Stream pipeline](/concepts/streaming). Create webhook destinations that receive events for secret detections, policy violations and vulnerability alerts.
 
 ---
 

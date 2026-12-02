@@ -6,7 +6,7 @@ icon: "wrench"
 
 # Custom Rules
 
-Select code. Create a rule from it. Publish to your org. Every team member's daemon picks it up.
+Write a rule. Publish it from the dashboard.
 
 <Note>Custom rules require authentication. The "Create Rule from Selection" context menu item only appears when signed in.</Note>
 
@@ -27,7 +27,7 @@ Select code. Create a rule from it. Publish to your org. Every team member's dae
     Provide:
     - **Name**: Human-readable identifier
     - **Severity**: error, warning, or info
-    - **Category**: security, quality, style, or performance
+    - **Category**: a label such as security, quality, style or performance
     - **Message**: What developers see in the diagnostic
     - **Fix suggestion** (optional): Remediation guidance
   </Step>
@@ -64,7 +64,7 @@ Select code. Create a rule from it. Publish to your org. Every team member's dae
 | Status | Meaning |
 |--------|---------|
 | `draft` | Created but not active. Only visible to the creator. |
-| `published` | Active. Synced to all team daemons. |
+| `published` | Active. Published rules are listed from Takumo Cloud when the daemon asks for them. |
 | `archived` | Deactivated. No longer triggers. |
 
 ---

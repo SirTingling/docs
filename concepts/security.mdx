@@ -11,32 +11,31 @@ Takumo is a security product. If you can't trust it, nothing else matters. This 
 ## Architecture overview
 
 <Steps>
-  <Step title="Local detection" icon="eye">
-    Secrets are identified on your machine. Nothing is sent during this step.
+  <Step title="Detection" icon="eye">
+    With the CLI and Studio, detected secrets are identified on your machine. With the gateway, they are identified in the gateway before the request is forwarded.
   </Step>
-  <Step title="Local tokenization" icon="shield">
-    Secrets are replaced with deterministic tokens. The mapping lives only in memory.
+  <Step title="Tokenization" icon="shield">
+    Detected secrets are replaced with deterministic tokens. The mapping lives only in memory.
   </Step>
   <Step title="Tokenized code leaves" icon="arrow-right">
-    Only tokenized code (no real values) is sent to AI providers or Takumo Cloud.
+    The request goes to the AI provider with tokens in place of detected secrets. A format the detector does not know is sent as written.
   </Step>
-  <Step title="Local rehydration" icon="key">
-    Tokens are swapped back to real values on your machine. The session vault is destroyed.
+  <Step title="Rehydration" icon="key">
+    Tokens are swapped back to real values. The session vault is destroyed.
   </Step>
 </Steps>
 
-**The fundamental principle:** real secret values never leave your machine. Everything that crosses a network boundary has been tokenized first.
+**The fundamental principle:** detected secrets are replaced with tokens before the request reaches the AI provider. With the CLI and Studio, tokenization runs on your machine. With the gateway, it runs in the gateway.
 
-## What never leaves your machine
+## What is tokenized
 
-| Data | Transmitted? | Details |
+| Data | Sent to the AI provider? | Details |
 |------|-------------|---------|
-| API keys, passwords, credentials | **Never** | Tokenized locally before any transmission |
-| Connection strings | **Never** | Tokenized locally |
-| Private hostnames / internal URLs | **Never** | Tokenized locally |
-| JWTs and bearer tokens | **Never** | Tokenized locally |
-| Session vault (token → secret mapping) | **Never** | In-memory only, destroyed after operation |
-| Your `.env` files | **Never** | Read locally for detection, never uploaded |
+| Detected API keys, passwords, credentials | No | Replaced with tokens first |
+| Detected connection strings | No | Replaced with tokens |
+| Detected JWTs and bearer tokens | No | Replaced with tokens |
+| Session vault (token → secret mapping) | No | In memory only, destroyed after operation |
+| A secret in a format the detector does not know | Yes | Sent as written |
 
 ## What is transmitted
 
@@ -55,10 +54,10 @@ Audit metadata includes the **type** of secret detected (e.g., "AWS key on line 
 
 ### Deterministic but non-reversible
 
-Tokens are generated using a SHA-256 hash of the secret value, truncated to the first 8 characters:
+Tokens are generated using a salted SHA-256 fingerprint of the secret value, shown as 12 hex characters:
 
 ```
-__TAKUMO_v1_KEY_8f3a2b1c__
+__TAKUMO_v1_KEY_105e896d2c63__
 ```
 
 This means:
@@ -95,8 +94,8 @@ session.destroy();
 They see:
 
 ```typescript
-const db = "__TAKUMO_v1_CONN_a1b2c3d4__";
-const key = "__TAKUMO_v1_KEY_e5f6g7h8__";
+const db = "__TAKUMO_v1_CONN_22c14f311a60__";
+const key = "__TAKUMO_v1_KEY_b52b3f536dd9__";
 ```
 
 They can tell you have a database connection and an API key. They **cannot** determine:
@@ -111,29 +110,23 @@ They can tell you have a database connection and an API key. They **cannot** det
 
 | Layer | Standard | Details |
 |-------|----------|---------|
-| In transit | TLS 1.3 | All connections to Takumo Cloud and APIs |
-| At rest | AES-256 | All stored data (audit logs, account data, configs) |
 | Vault (in memory) | Process isolation | Never written to disk or transmitted |
 
 ### Takumo Cloud
 
 For teams using Takumo Cloud (dashboard, audit logs, policy management):
 
-- Hosted on SOC 2 Type II compliant infrastructure (AWS)
-- Data encrypted at rest and in transit
+- Hosted on Oracle Cloud Infrastructure (Ashburn)
 - Role-based access controls
-- All API requests authenticated and authorized
-- Audit logs are append-only and tamper-evident
-- Tenant data is logically isolated
+- API requests to account data need a session or an API key. Health checks and signed webhooks are the exceptions
+- Audit log entries are written by the application, and the application cannot update or delete them
+- Access is limited by role. Audit log reads are scoped to your organization
 
 ### On-premise deployments
 
 For Enterprise customers deploying Takumo on their own infrastructure:
 
-- All processing stays within your network
-- No data is sent to Takumo servers
-- You control encryption keys, access policies, and retention
-- Support provided via secure channels
+- In an air-gapped install, processing stays within your network
 
 ## Third-party AI providers
 
@@ -141,26 +134,10 @@ When tokenized code is sent to AI providers (Claude, GPT, Copilot, etc.):
 
 | Concern | How Takumo addresses it |
 |---------|------------------------|
-| AI sees my secrets | Impossible: secrets are tokenized before transmission |
-| AI provider stores my code | Tokenized code only; no secrets present. Enterprise providers offer zero-retention APIs |
-| AI provider trains on my code | Enterprise API agreements prohibit training. Tokenized code has no secret value regardless |
+| AI sees my secrets | Detected secrets are tokenized before transmission. A format the detector does not know is sent as written |
+| AI provider stores my code | Tokenized code only, with detected secrets replaced |
+| AI provider trains on my code | Tokenized code has no detected secret value |
 | AI hallucinates credentials | Sentinel (inbound) catches hardcoded secrets in AI responses |
-
-## Zero Data Retention (ZDR) mode
-
-ZDR mode ensures no code data persists anywhere beyond real-time processing:
-
-- Code inputs and outputs are processed in memory only
-- No code is written to disk or stored at rest
-- Dedicated processing infrastructure isolated from non-ZDR workloads
-- Audit logs record metadata (event type, timestamp, category counts) but no code content
-
-| Plan | ZDR default | Can enable? |
-|------|------------|------------|
-| Free | Off | No |
-| Pro | Off | Yes, in settings |
-| Enterprise | **On** | Yes, in settings |
-| Custom | **On** | Always on, configurable retention |
 
 ## Threat model
 
@@ -168,12 +145,11 @@ ZDR mode ensures no code data persists anywhere beyond real-time processing:
 
 | Threat | Protection |
 |--------|-----------|
-| Secrets leaked to AI providers | Aegis Shield tokenizes before transmission |
+| Detected secrets leaked to AI providers | Aegis Shield tokenizes detected secrets before transmission |
 | Secrets leaked in AI-generated code | Sentinel detects hardcoded secrets in responses |
 | AI-generated security vulnerabilities | Sentinel scans for SQL injection, XSS, command injection, insecure crypto |
-| License-incompatible AI suggestions | Sentinel checks for copyleft code in proprietary projects |
-| Unauthorized access to audit data | RBAC, encryption, tenant isolation |
-| Credential exposure in logs/telemetry | Secrets are never included in logs or telemetry |
+| GPL, LGPL and AGPL license notices in AI suggestions | Sentinel checks for license notices and SPDX tags in code |
+| Unauthorized access to audit data | Access is limited by role. Audit log reads are scoped to your organization |
 
 ### What Takumo does not protect against
 
@@ -192,9 +168,6 @@ We believe in being honest about scope:
 | Framework | Status |
 |-----------|--------|
 | SOC 2 Type II | In progress |
-| GDPR | Compliant. DPA available on request |
-| CCPA | Compliant |
-| HIPAA | Available for Custom plans with BAA |
 
 For compliance documentation, DPA requests, or security questionnaires, contact [security@takumo.io](mailto:security@takumo.io).
 
@@ -211,8 +184,6 @@ If you discover a security vulnerability in Takumo, please report it responsibly
 - Your contact information (for follow-up)
 
 **Our commitment:**
-- Acknowledge receipt within 24 hours
-- Provide an initial assessment within 72 hours
 - Keep you informed of remediation progress
 - Credit you in our security advisories (if desired)
 
@@ -227,7 +198,7 @@ Takumo is one layer of defense. We recommend:
 3. **Review AI-generated code** before merging. Sentinel helps, but human review is still important
 4. **Enable ZDR mode** if your organization handles sensitive data
 5. **Rotate credentials regularly**: even with Takumo, credential rotation limits blast radius
-6. **Keep Takumo updated**: security improvements ship in every release
+6. **Keep Takumo updated**
 
 ## Related
 
@@ -242,6 +213,6 @@ Takumo is one layer of defense. We recommend:
     The full Takumo flow explained
   </Card>
   <Card title="Supported Patterns" icon="list" href="/patterns/supported">
-    All secret types Takumo can detect
+    Secret types Takumo detects
   </Card>
 </CardGroup>

@@ -12,10 +12,10 @@ The Cloud Worker is a standalone process that runs alongside the Cloud API. It c
 
 | Job | Description |
 |-----|-------------|
-| **NATS consumer** | Subscribes to `takumo.detections.>` via JetStream. Converts detections into Issues. |
-| **Catch-up cron** | Every 30 minutes, scans for unbridged `TelemetryEvent` records from the last 24 hours. Safety net for missed NATS messages. |
+| **NATS consumer** | Subscribes to `takumo.detections.>` through a JetStream durable consumer, or a core subscription when the stream is absent. Converts detections into Issues. |
+| **Catch-up cron** | Scans periodically for unbridged `TelemetryEvent` records. Safety net for missed NATS messages. |
 | **Bitbucket sync** | Periodic security sync for Bitbucket repos (complements webhook-based sync). |
-| **Dead letter** | Failed events go to the `DeadLetterEvent` table after 3 retries with exponential backoff. |
+| **Dead letter** | Failed events go to the `DeadLetterEvent` table after 3 attempts. |
 
 ---
 
@@ -56,9 +56,9 @@ Event types: `SECRET_DETECTED`, `SECRET_BLOCKED`, `VULNERABILITY_DETECTED`.
 
 The bridge (`lib/shield-bridge.ts`) converts raw detections into Issue records:
 
-1. Group detections by `(category, filename, repo)`
-2. Upsert an `Issue` for each group
-3. Create an `IssueOccurrence` for each individual detection
+1. Group detections by category and file
+2. Create or update an `Issue` for each group
+3. Record an `IssueOccurrence` for each detection
 4. Mark the source `TelemetryEvent` as `bridged: true`
 
 ### Catch-up cron
@@ -69,7 +69,7 @@ Uses optimistic locking: it updates `bridged: false → true` atomically so mult
 
 ### Dead letter handling
 
-After 3 failed retries (1s, 2s, 4s exponential backoff), events are written to the `DeadLetterEvent` table with the failure reason. These appear in the dashboard's DLQ page for manual retry.
+After 3 attempts, with 1 and 2 second waits, the event is written to the `DeadLetterEvent` table with the failure reason.
 
 ---
 
@@ -97,9 +97,6 @@ Requires `NATS_URL`. The worker will fail to start without a NATS connection.
 |----------|-------------|---------|
 | `NATS_URL` | NATS server URL | Required |
 | `NATS_NKEY_SEED` | NKey seed for authentication | Required in production |
-| `CATCHUP_INTERVAL_MS` | Catch-up cron interval | `1800000` (30 min) |
-| `CATCHUP_BATCH_SIZE` | Events per catch-up run | `100` |
-| `CATCHUP_LOOKBACK_HOURS` | How far back to scan | `24` |
 
 ---
 

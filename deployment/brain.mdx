@@ -28,7 +28,7 @@ graph TD
 
 ### Brain Indexer
 
-Clones repos, extracts function signatures, detects patterns, maps architectural boundaries. Indexing is triggered by webhook push events and runs incrementally. Only changed files are re-processed.
+Receives changed files from push events, extracts function signatures and call edges, and records security boundaries. Indexing is triggered by GitHub push events and processes the changed files.
 
 | Port | Protocol | Purpose |
 |------|----------|---------|
@@ -62,7 +62,7 @@ resources:
     memory: 1Gi
 ```
 
-<Note>Indexer is CPU and memory-intensive during initial indexing. Scale up for large monorepos. The custom metric `brain_index_queue_depth` can drive HPA if enabled.</Note>
+<Note>Scale up for large monorepos. The custom metric `brain_index_queue_depth` can drive HPA if enabled.</Note>
 
 ### Brain Embedding
 
@@ -113,7 +113,7 @@ Both are disabled by default. Enable in values.
 
 ### Brain Pattern
 
-Analyzes repos for repeated coding patterns: error handling, auth, validation, data access. Runs as a **CronJob**, not a long-running service.
+Derives repeated coding patterns such as error handling, auth, database access and style. Runs as a **CronJob**, not a long-running service.
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -213,16 +213,16 @@ All four services share a Brain database (separate from the Cloud database). Eac
 
 | Service | Endpoint | Port | Type |
 |---------|----------|------|------|
-| Brain Indexer | `/health` | `8060` | Deployment |
-| Brain Embedding | `/health` | `8062` | Deployment |
-| Brain Pattern | — | — | CronJob (no health endpoint) |
-| Brain Query | `/health` | `8061` | Deployment |
+| Brain Indexer | `/healthz` and `/readyz` | `8060` | StatefulSet |
+| Brain Embedding | `/healthz` and `/readyz` | `8062` | Deployment |
+| Brain Pattern | n/a | n/a | CronJob (no health endpoint) |
+| Brain Query | `/healthz` and `/readyz` | `8061` | Deployment |
 
 ---
 
 ## Circuit breakers
 
-Every Brain service has circuit breakers on external dependencies. If a dependency fails repeatedly, the circuit opens and requests fail fast instead of cascading.
+Brain Indexer, Embedding and Query have circuit breakers on their dependencies. If a dependency fails repeatedly, the circuit opens and requests fail fast instead of cascading.
 
 ```yaml
 # Example: brain-indexer circuit breakers
@@ -247,7 +247,7 @@ circuitBreaker:
 
 | Service | Strategy |
 |---------|----------|
-| **Indexer** | 3 replicas default. Scale with repo count: add replicas for 100+ repos. HPA on CPU or custom `brain_index_queue_depth` metric. |
+| **Indexer** | 3 replicas default. HPA on CPU, or on the `brain_index_queue_depth` metric when enabled. |
 | **Embedding** | 4 replicas default. Scale horizontally. Each replica processes batches independently. CPU-bound with ONNX model. |
 | **Pattern** | CronJob, single pod per run. Increase `derivation.concurrency` for faster analysis. |
 | **Query** | 4 replicas default. Scale with request volume. Low latency: 4 replicas handle thousands of queries/min. |

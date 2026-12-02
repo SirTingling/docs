@@ -1,0 +1,30 @@
+---
+title: Fixture page
+description: Planted claims for the sweep bite tests
+---
+
+# Fixture
+
+Detects 40+ patterns
+
+Strips secrets from your code
+
+99.9% uptime
+
+| Capability | Detail |
+|---|---|
+| Matchers | 30+ pattern matchers |
+
+<Card title="Detects every secret" icon="shield" href="/x">
+  Short body text here.
+</Card>
+
+<Update label="1 Dec" description="Release">
+    The on-prem chart installs in any namespace on a CNI that enforces NetworkPolicy, and Stream Ingest applies its own schema. The chart defaults name Cloud 0.3.7 and Aegis Shield images 0.3.3.
+    - Pod-level network isolation policies
+    - JWT validation and API key authentication
+</Update>
+
+```bash
+echo "code fences are skipped"
+```

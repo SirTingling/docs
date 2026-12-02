@@ -4,7 +4,7 @@ description: Track security issues across repos
 icon: "shield"
 ---
 
-Every secret detection and security finding is tracked as an Issue. This page is where you triage, assign, and resolve them.
+Secret detections reported by the gateway and Shield are tracked as Issues. This page is where you triage, assign, and resolve them.
 
 ---
 
@@ -16,9 +16,9 @@ The default view shows open issues sorted by severity. Each row shows:
 |--------|-------------|
 | **Severity** | Critical, High, Medium, Low |
 | **Category** | Secret type or vulnerability class (e.g., `aws_access_key`, `sql_injection`) |
-| **File** | File path and line number where it was detected |
-| **Repository** | Source repo |
-| **Source** | How it was found: `shield` (outbound scan), `sentinel` (inbound review), `nats` (event stream), `catchup` (cron sync) |
+| **File** | File where it was detected |
+| **Repository** | Source repo. For issues from gateway detections it shows the file name |
+| **Source** | How it was found: `shield` |
 | **First seen** | When the issue was first detected |
 | **Occurrences** | How many times this same issue has appeared |
 
@@ -33,9 +33,8 @@ Filter issues by:
 - **Repository**: One or all repos
 - **Category**: Secret type or vulnerability class
 - **Date range**: First seen date
-- **Source**: Shield, Sentinel, NATS, Catchup
 
-Filters persist in the URL. Bookmark filtered views for quick access.
+Use a saved view or search to find issues.
 
 ---
 
@@ -43,7 +42,7 @@ Filters persist in the URL. Bookmark filtered views for quick access.
 
 Click any issue to see the full detail view:
 
-- **Detection details**: Exact file path, line number, matched pattern, confidence score
+- **Detection details**: Exact file path and line number
 - **Occurrences**: Timeline of every time this issue was detected, with source and timestamp
 - **Remediation guidance**: What to do about it (rotate the key, fix the vulnerability, etc.)
 - **Related issues**: Other issues in the same file or repository
@@ -81,7 +80,7 @@ Issues come from multiple sources:
 3. **Sentinel reviews**: Inbound code analysis on pull requests
 4. **Shield scans**: Outbound secret detection during AI tool usage
 
-Each detection is grouped by `(category, filename, repo)`. Same secret in the same file = one Issue with multiple Occurrences.
+Each detection is grouped by category and file name. Same secret in the same file = one Issue with multiple Occurrences.
 
 ---
 

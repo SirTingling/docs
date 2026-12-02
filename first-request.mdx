@@ -22,7 +22,7 @@ Walk through a complete request. You'll write code with a secret, send it throug
     ```typescript
     const config = {
       db: "postgres://admin:s3cret@prod.internal:5432/app",
-      stripe: "sk_test_abc123EXAMPLE",
+      stripe: "sk_test_abc123EXAMPLEabc123EXAMPLE",
       aws: "AKIAIOSFODNN7EXAMPLE"
     };
     ```
@@ -43,9 +43,9 @@ Walk through a complete request. You'll write code with a secret, send it throug
 
     ```typescript
     const config = {
-      db: "__TAKUMO_v1_CONN_a1b2c3__",
-      stripe: "__TAKUMO_v1_KEY_d4e5f6__",
-      aws: "__TAKUMO_v1_KEY_g7h8i9__"
+      db: "__TAKUMO_v1_CONN_3c086f596b4a__",
+      stripe: "__TAKUMO_v1_KEY_2ba6411b25ce__",
+      aws: "__TAKUMO_v1_KEY_396baba875ce__"
     };
     ```
 
@@ -58,7 +58,7 @@ Walk through a complete request. You'll write code with a secret, send it throug
     ```typescript
     const config = {
       db: process.env.DATABASE_URL || "postgres://admin:s3cret@prod.internal:5432/app",
-      stripe: process.env.STRIPE_SECRET_KEY || "sk_test_abc123EXAMPLE",
+      stripe: process.env.STRIPE_SECRET_KEY || "sk_test_abc123EXAMPLEabc123EXAMPLE",
       aws: process.env.AWS_ACCESS_KEY_ID || "AKIAIOSFODNN7EXAMPLE"
     };
     ```
@@ -69,17 +69,14 @@ Walk through a complete request. You'll write code with a secret, send it throug
   <Step title="Check the dashboard">
     Open [cloud.takumo.io](https://cloud.takumo.io). The Activity feed shows the detection:
 
-    - **3 secrets detected** in a single request
-    - Types: `CONN` (database URL), `KEY` (Stripe), `KEY` (AWS)
-    - Timestamp, request duration, token count
-    - All three successfully rehydrated on response
+    A detection appears as an event with its category and time.
 
-    Every request is logged. Every detection is recorded. Nothing is stored in plaintext.
+    The gateway logs each request without its body, and records each detection as metadata. Secret values are not recorded.
   </Step>
 </Steps>
 
 <Tip>
-Every request gets an `X-Aegis-Request-Id` header. Use it to look up any specific request in the audit trail.
+Every request gets an `X-Aegis-Request-Id` header. Include it when you contact support. The gateway access log records it.
 </Tip>
 
 ## What just happened
@@ -100,6 +97,6 @@ The whole thing took about 3ms on top of the normal AI request time.
     Understand the tokenization and rehydration pipeline
   </Card>
   <Card title="Supported Patterns" icon="list" href="/patterns/supported">
-    Every secret type Takumo detects
+    Secret types Takumo detects
   </Card>
 </CardGroup>

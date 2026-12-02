@@ -869,7 +869,7 @@
         { icon: 'install', text: 'How do I install Aegis Shield on-prem?' },
         { icon: 'key', text: 'Where do I issue a deploy token?' },
         { icon: 'scan', text: 'What does Sentinel scan for in pull requests?' },
-        { icon: 'brain', text: 'How does Brain Intelligence learn patterns?' },
+        { icon: 'brain', text: 'What happens when Sentinel flags a response?' },
     ]
 
     const ICONS = {

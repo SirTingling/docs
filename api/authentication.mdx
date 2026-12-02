@@ -4,7 +4,7 @@ description: How API authentication works
 icon: "key"
 ---
 
-Every API request requires an API key in the `Authorization` header.
+Every API key route requires an API key in the `Authorization` header.
 
 ## Authenticating requests
 
@@ -41,7 +41,7 @@ The gateway (`gateway.takumo.io/v1/messages` and `/v1/chat/completions`) takes t
 
 Every request is checked against the database, so disabling, deleting or expiring a key takes effect on the next request to the Cloud API. At the gateway, a key stops at the moment it expires too, and disabling or deleting it takes up to 1 minute (see [Using a key at the gateway](#using-a-key-at-the-gateway)).
 
-The raw key is never stored. It exists only at creation time. After you close the creation dialog in the dashboard, the only copy is the one you saved.
+Takumo stores a SHA-256 hash of the key. The raw key is shown once at creation. A key issued by the device flow is held encrypted until the client collects it, then cleared. After you close the creation dialog in the dashboard, the only copy is the one you saved.
 
 ## Key format
 

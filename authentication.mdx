@@ -6,7 +6,7 @@ icon: "key"
 
 # Authentication
 
-Every request to Takumo needs authentication. Two methods: API keys for programmatic access, device flow for editors.
+Requests to the Cloud API and the gateway need an API key or a signed in session, except the sign in requests that start the device flow. Two methods: API keys for programmatic access, device flow for editors.
 
 ## API keys
 
@@ -76,7 +76,7 @@ To revoke a key: go to **API Keys**, open the key's menu and click **Disable Key
 
 ### Security
 
-Keys are SHA-256 hashed before storage. Takumo never stores your key in plaintext. Constant-time comparison prevents timing attacks.
+Keys are SHA-256 hashed before storage. Takumo never stores your key in plaintext.
 
 The raw key exists only at creation time. After you close the creation dialog, the only copy is the one you saved.
 
@@ -103,13 +103,13 @@ The device flow is for editors and CLI tools that can't easily receive browser r
     Sign in on cloud.takumo.io and enter the code. Approve the device.
   </Step>
   <Step title="Device is authenticated">
-    The extension polls `GET /auth/device/status` and detects authorization. You're signed in.
+    The daemon polls the device status endpoint and detects authorization. You're signed in.
   </Step>
 </Steps>
 
 ### In the extension
 
-Run **Takumo: Sign In with Browser** from the command palette. The extension handles everything: it opens the browser, shows the code and polls for completion.
+Run **Takumo: Sign In with Browser** from the command palette. The daemon starts the flow and polls for completion.
 
 ### Flow details
 
@@ -154,7 +154,7 @@ The `client_id` field is required. The only accepted value is `"takumo-daemon"`.
 The flow auto-expires after 15 minutes. If the user doesn't approve in time, the extension shows a retry button. The daemon polls the Cloud token endpoint every `interval` seconds (default 5). If the server responds with `slow_down`, the interval increases by 5 seconds per RFC 8628.
 
 <Note>
-Device flow authentication stores credentials securely in your OS keychain via VS Code's SecretStorage API. The API key is never written to disk in plaintext.
+The daemon stores the API key in a credentials file that only your user can read (mode 0600 on macOS and Linux).
 </Note>
 
 ---

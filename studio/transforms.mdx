@@ -22,7 +22,7 @@ Select code with security issues. Takumo rewrites it using AI. Preview the diff.
     `Cmd+Shift+P` → **Takumo: Transform Selection**. Or right-click → **Transform Selection**.
   </Step>
   <Step title="AI rewrites">
-    The daemon sends your code to Aegis Shield. AI rewrites it to fix security issues. A validation scan runs on the output.
+    The daemon sends your code to Aegis Shield. AI proposes a rewrite for the issues Sentinel found. Takumo checks the result with Sentinel and the secret detector and discards it if it fails.
   </Step>
   <Step title="Preview diff">
     VS Code's native inline diff view opens. You see exactly what changed.

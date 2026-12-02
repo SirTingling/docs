@@ -1,0 +1,30 @@
+name: Claims
+
+on:
+  pull_request:
+    paths:
+      - '**/*.mdx'
+      - 'README.md'
+      - 'assistant.js'
+      - 'docs.json'
+      - 'scripts/**'
+      - '.github/workflows/claims.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  claims:
+    name: Public wording and sweep coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deny and allow list (D3, D4)
+        run: node scripts/check-claims.mjs
+      - name: Sweep line coverage (A1.1)
+        run: node scripts/sweep-claims.mjs --coverage
+      - name: Script tests
+        run: node --test scripts/*.test.mjs
