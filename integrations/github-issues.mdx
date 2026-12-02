@@ -45,7 +45,7 @@ When Takumo detects an issue that meets your notification threshold:
 
 ## Health check
 
-Takumo verifies the connection by calling `GET https://api.github.com/user` with your token. If the token is invalid or expired, the integration is marked as disconnected.
+Takumo verifies the connection by calling `GET https://api.github.com/user` with your token. If the check keeps failing, the integration moves to an error state.
 
 ---
 
@@ -71,9 +71,8 @@ You can use both simultaneously. The GitHub App handles code scanning; the GitHu
 
 ## Limitations
 
-- **Classic PAT only**: Fine-grained tokens are not yet supported for issue creation.
-- **One repository per org**: All Takumo issues go to a single GitHub repository. Use GitHub Actions or issue templates for further routing.
-- **No bidirectional sync**: Closing the GitHub issue does not automatically resolve the Takumo issue (webhook support planned).
+- **Default repository**: Set a default repository for automatic creation. You can choose another repository when you create an issue by hand.
+- **Status sync**: Closing the GitHub issue resolves the Takumo issue when the GitHub source code integration is connected and its webhook delivers issue events.
 
 ---
 

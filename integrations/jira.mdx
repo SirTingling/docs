@@ -47,7 +47,7 @@ When Takumo detects an issue that meets your notification threshold:
 | **Takumo → Jira** | Issue created → Jira ticket created. Issue resolved → Jira ticket transitioned. |
 | **Jira → Takumo** | Jira ticket status change (via webhook) → Takumo issue status updated. |
 
-Jira status names are matched to transitions. If your workflow uses custom status names, Takumo finds the closest matching transition.
+Takumo matches Jira transitions by status name. A status with another name is not synced.
 
 ---
 
@@ -57,18 +57,18 @@ Jira isn't the only option. Takumo supports the same ticket creation flow with:
 
 | Provider | Auth method |
 |----------|------------|
-| **GitHub Issues** | GitHub App (automatic if connected) |
-| **GitLab Issues** | OAuth token (automatic if connected) |
-| **Bitbucket Issues** | OAuth / App Password (automatic if connected) |
+| **GitHub Issues** | Personal access token |
+| **GitLab Issues** | Personal access token |
+| **Bitbucket Issues** | Email and API token |
 
-All providers share the same interface. Configure your preferred provider in **Dashboard > Integrations**.
+Each is connected separately in **Dashboard > Integrations**.
 
 ---
 
 ## Limitations
 
 - **Jira Cloud only**: Jira Server/Data Center is not currently supported.
-- **One project per org**: All Takumo tickets go to a single Jira project. Use Jira automation rules for further routing.
+- **Default project**: A default project is set per org. You can pick another project when you create a ticket by hand.
 - **No attachment sync**: Code snippets are in the description, not as attachments.
 
 ---

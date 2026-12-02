@@ -4,7 +4,7 @@ description: Repository inventory and security posture
 icon: "code"
 ---
 
-The Repositories page lists all connected repos with their security posture, detection counts, and Brain indexing status.
+The Repositories page lists all connected repos with their security posture, open issue counts, and Brain indexing status.
 
 ---
 
@@ -23,32 +23,15 @@ The Repositories page lists all connected repos with their security posture, det
 
 ## Repository detail
 
-Click a repo to see its full security profile:
+Click a repo to open its detail panel. It shows:
 
-### Security overview
+- **Counts**: Compliance score, open issues, open violations and security features enabled
+- **Classification**: Risk level and criticality
+- **Security posture**: Which security features are enabled
+- **Topics** and **Code owners**, when the repository has them
+- **Details**: Default branch, last push, last sync and the reason for its criticality
 
-- **Total detections** over time (chart)
-- **Severity distribution**: Critical, High, Medium, Low breakdown
-- **Most common categories**: Top detection types for this repo
-
-### Open issues
-
-Filtered list of issues specific to this repository. Same interface as the [Issues page](/dashboard/issues), pre-filtered to this repo.
-
-### Brain insights
-
-If the repo is indexed by Brain:
-
-- **Patterns discovered**: Code patterns Brain has identified
-- **Architecture map**: Module boundaries and dependency relationships
-- **Posture factors**: What contributes to the security score
-
-### Pipeline status
-
-If CI/CD pipelines are detected:
-
-- **Pipeline findings**: Security issues in workflow files
-- **Recent runs**: Pipeline execution history with security status
+**View Findings** opens the repository's findings page.
 
 ---
 

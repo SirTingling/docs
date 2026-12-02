@@ -21,7 +21,6 @@ Reference for the gateway, coordinator, stream, NATS and vault settings. Non-sec
 | `TAKUMO_FAIL_MODE` | `aegis.failMode` | `fail_closed` | Behavior when coordinator is unreachable: `fail_closed` rejects requests, `fail_open` passes them through |
 | `TAKUMO_MAX_VAULT_ENTRIES` | `aegis.maxVaultEntries` | `10000` | Maximum secrets held in the in-memory vault |
 | `TAKUMO_MAX_CONCURRENT_SESSIONS` | `aegis.maxConcurrentSessions` | `5000` | Maximum concurrent active sessions |
-| `TAKUMO_AUDIT_BUFFER_CAPACITY` | `auditBuffer.capacity` | `50000` | In-memory audit event buffer capacity before flush |
 
 ### Cloud and coordinator
 
@@ -218,7 +217,7 @@ Which one to use:
 | `LOG_FORMAT` | `log.format` | `json` | Log format (`json` or `pretty`) |
 | `RUST_LOG` | `log.level` | `info,takumo=debug` | Rust log level directive |
 
-<Note>The database URL, NATS NKey seed and encryption key are read from Kubernetes Secrets. (AES-256 base64 for destination credential encryption), S3 credentials, and cloud notify shared secret are all mounted from Kubernetes secrets, not from the ConfigMap.</Note>
+<Note>The database URL, NATS NKey seed and encryption key are read from Kubernetes Secrets.</Note>
 
 ## NATS
 
@@ -264,7 +263,7 @@ NATS uses NKey authentication. The full `authorization { ... }` block is stored 
 |---------------------|-----------|---------|-------------|
 | `VAULT_DB_MAX_CONNECTIONS` | `vault.dbMaxConnections` | `20` | Maximum database connection pool size |
 | `VAULT_DB_ACQUIRE_TIMEOUT_SECS` | `vault.dbAcquireTimeoutSecs` | `5` | Database connection acquire timeout in seconds |
-| `VAULT_JANITOR_INTERVAL_SECS` | `vault.janitorIntervalSecs` | `300` | Stale fingerprint cleanup interval in seconds |
+| `VAULT_JANITOR_INTERVAL_SECS` | `vault.janitorIntervalSecs` | `300` | Janitor interval in seconds |
 | `VAULT_STALE_FINGERPRINT_DAYS` | `vault.staleFingerprintDays` | `90` | Days before a fingerprint is considered stale |
 | `VAULT_RATE_LIMIT_LOOKUP_PER_SEC` | `vault.rateLimitLookupPerSec` | `1000` | Lookup rate limit per second |
 | `VAULT_RATE_LIMIT_STORE_PER_SEC` | `vault.rateLimitStorePerSec` | `100` | Store rate limit per second |
@@ -383,7 +382,7 @@ The Takumo service charts set a read-only root filesystem, no privilege escalati
 | NATS | 1000 (`nats`) | `nats:2.10-alpine` |
 
 ```yaml
-# Common security context (UIDs differ per service — see table above)
+# Common security context (UIDs differ per service, see table above)
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65534   # or 65532 / 1000 depending on service

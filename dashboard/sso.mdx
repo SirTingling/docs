@@ -16,8 +16,8 @@ Takumo supports two SSO protocols:
 
 | Protocol | Use case |
 |----------|----------|
-| **SAML 2.0** | Okta, Azure AD, OneLogin, PingIdentity, ADFS |
-| **OIDC** | Google Workspace, Auth0, any OIDC-compliant provider |
+| **SAML 2.0** | Any SAML 2.0 identity provider |
+| **OIDC** | Any OIDC identity provider |
 
 ---
 
@@ -34,7 +34,7 @@ Takumo supports two SSO protocols:
     Download this XML and import it into your IdP, or point your IdP at the URL directly.
   </Step>
   <Step title="Configure your IdP">
-    In your IdP (Okta, Azure AD, etc.), create a new SAML application:
+    In your IdP, create a new SAML application:
 
     - **Entity ID:** `https://cloud.takumo.io/saml/YOUR_ORG_SLUG`
     - **ACS URL:** `https://cloud.takumo.io/saml/YOUR_ORG_SLUG/acs`

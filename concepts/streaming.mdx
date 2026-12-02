@@ -120,7 +120,7 @@ function verifyStreamWebhook(rawBody: string, headers: Record<string, string>, s
 }
 ```
 
-<Note>Streaming webhooks sign `{timestamp}.{body}` in `X-Takumo-Signature-256`. Product webhooks (members, billing and similar) use a different header and scheme. See [Webhooks](/api/webhooks).</Note>
+<Note>Streaming webhooks sign `{timestamp}.{body}` in `X-Takumo-Signature-256`. See also [Webhooks](/api/webhooks).</Note>
 
 ---
 

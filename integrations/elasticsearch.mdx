@@ -4,7 +4,7 @@ description: Index security events into Elasticsearch by adding an Elasticsearch
 icon: "search"
 ---
 
-<Note>Requires an Custom plan.</Note>
+<Note>Requires a Custom plan.</Note>
 
 Index security events from Takumo into Elasticsearch or OpenSearch. Detections and incidents are written to your cluster for search, visualization, and alerting.
 
@@ -55,23 +55,9 @@ This integration uses the Elasticsearch _bulk API. OpenSearch has not been teste
 
 ## Index structure
 
-Takumo writes events to a date-based index pattern:
+Takumo writes events to one index, `takumo-events` by default. You can set another name in the destination credentials.
 
-```
-takumo-events-YYYY.MM.DD
-```
-
-Each document includes:
-
-| Field | Description |
-|-------|-------------|
-| `@timestamp` | ISO 8601 timestamp of the event |
-| `event_type` | `secret_detection`, `sentinel_finding`, or `incident`. `policy_violation` is reserved and not sent for pull request policy checks yet. |
-| `severity` | `critical`, `high`, `medium`, or `low` |
-| `repository` | Repository where the event was detected |
-| `file_path` | File path (if applicable) |
-| `rule` | Rule or pattern that triggered the event |
-| `details` | Full event payload |
+Each document is the event as JSON, with the fields listed in [Event format](/concepts/streaming#event-format).
 
 ---
 
@@ -80,8 +66,8 @@ Each document includes:
 | Event type | Description |
 |-----------|-------------|
 | Secret detection | A secret or credential found in code |
-| Sentinel finding | AI review flagged a security issue |
-| Incident | A critical issue was escalated |
+| Policy violation | A policy rule matches |
+| Vulnerability alert | A vulnerability is recorded |
 
 ---
 

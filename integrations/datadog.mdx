@@ -4,7 +4,7 @@ description: Send security events to Datadog Logs by adding a Datadog destinatio
 icon: "search"
 ---
 
-<Note>Requires an Custom plan.</Note>
+<Note>Requires a Custom plan.</Note>
 
 Send security metrics and events from Takumo to Datadog. Detections and incidents appear as Datadog events that you can alert on, graph, and correlate with your existing observability data.
 
@@ -54,10 +54,10 @@ If no site is provided, `datadoghq.com` is used.
 | Event type | Datadog type | Description |
 |-----------|-------------|-------------|
 | Secret detection | Event | A secret or credential found in code |
-| Sentinel finding | Event | AI review flagged a security issue |
-| Incident | Event | A critical issue was escalated |
+| Policy violation | Event | A policy rule matches |
+| Vulnerability alert | Event | A vulnerability is recorded |
 
-Events are tagged with `source:takumo`, severity level, and detection category for easy filtering and alerting.
+Each log carries `ddsource` set to `takumo` and tags for environment, severity and category.
 
 ---
 

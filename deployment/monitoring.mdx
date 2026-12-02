@@ -83,8 +83,8 @@ The Grafana sidecar automatically picks up the ConfigMap. No manual import neede
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `aegis_secrets_detected_total` | Counter | Secrets found and tokenized |
-| `aegis_secrets_blocked_total` | Counter | Detected secrets kept from the AI provider: each distinct secret tokenized out of a request, a request refused because a detected secret could not be tokenized, or a response stopped because it carried a secret. On-prem usage reporting counts this one |
+| `aegis_detections_total` | Counter | Secrets detected, labeled by category and tenant |
+| `aegis_secrets_blocked_total` | Counter | Detected secrets kept from the AI provider. On-prem usage reporting counts this one |
 | `aegis_security_violations_total` | Counter | Policy violations detected |
 | `aegis_auth_failures_blocked_total` | Counter | Authentication failures blocked |
 
@@ -163,7 +163,6 @@ helm upgrade aegis-shield takumo/aegis-shield \
 |-------|----------|-----------|
 | `SecurityViolationSpike` | critical | Security violations exceed threshold for 3 minutes |
 | `BruteForceDetected` | critical | Auth failures exceed threshold for 2 minutes |
-| `SecretsLeaking` | critical | Secrets detected in outbound traffic for 1 minute |
 
 ### Pod health alerts
 

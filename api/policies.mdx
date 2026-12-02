@@ -40,8 +40,8 @@ curl http://localhost:19532/policies
 | `id` | string | Unique identifier |
 | `name` | string | Policy name |
 | `description` | string | What the policy does |
-| `type` | string | `security`, `license`, or `custom` |
-| `status` | string | `active`, `draft`, or `archived` |
+| `type` | string | `security`, `license`, or `operational_risk` |
+| `status` | string | `active`, `paused`, or `draft` |
 | `enforcementMode` | string | `block`, `warn`, `notify`, or `monitor` |
 | `rules` | array | Policy rules |
 | `enabled` | boolean | Whether the policy is active |
@@ -51,7 +51,7 @@ curl http://localhost:19532/policies
 | Mode | Behavior |
 |------|----------|
 | `block` | The pull request check fails and the PR comment names the policy and rule. |
-| `warn` | The check passes with a warning, and the match is recorded as a violation. |
+| `warn` | The check concludes neutral, and the match is recorded as a violation. |
 | `notify` | Matches are listed in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation. |
 | `monitor` | Same as `notify`. |
 

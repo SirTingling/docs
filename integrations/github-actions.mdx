@@ -1,10 +1,10 @@
 ---
 title: GitHub Actions
-description: Run Takumo scans as GitHub Actions workflow steps
+description: Connect GitHub Actions so Takumo can read your workflows and their runs
 icon: "play"
 ---
 
-Run Takumo scans as GitHub Actions workflow steps. Takumo lists the workflows in your repositories, up to your plan's pipeline limit., analyzes them for security risks, and monitors runs for credential exposure.
+Connect GitHub Actions so Takumo can read your workflows and their runs. Takumo lists the workflows in your repositories, up to your plan's pipeline limit.
 
 ---
 
@@ -29,33 +29,19 @@ Run Takumo scans as GitHub Actions workflow steps. Takumo lists the workflows in
 
 ## What Takumo does
 
-Takumo analyzes your GitHub Actions workflows for security risks:
-
-| Check | Severity | Description |
-|-------|----------|-------------|
-| Unpinned third-party actions | High | Actions referenced by tag instead of SHA (`uses: actions/checkout@v4` vs `@sha`) |
-| `pull_request_target` triggers | Critical | Dangerous trigger that exposes secrets to fork PRs |
-| `permissions: write-all` | High | Overly broad workflow permissions |
-| Secrets in `run` steps | Critical | Secrets interpolated directly in shell commands |
-| `workflow_dispatch` without validation | Medium | Manual triggers accepting unvalidated input |
-| Missing `permissions` block | Medium | Workflows relying on default (broad) token permissions |
+Takumo reads each workflow and records whether it uses security scanning, secret scanning, dependency scanning or code scanning tools, approval gates and OIDC.
 
 ---
 
 ## Workflow run monitoring
 
-When connected, Takumo tracks workflow runs and flags security-relevant events:
-
-1. **Credential detection**: Scans workflow logs for accidentally exposed secrets
-2. **Permission drift**: Alerts when a workflow's permissions change in a commit
-3. **Action version changes**: Tracks when third-party actions are updated without SHA pinning
-4. **Failed security jobs**: Highlights when security-related steps fail in a run
+Takumo records the status and results of recent workflow runs.
 
 ---
 
 ## Health check
 
-Takumo verifies connectivity by calling `GET https://api.github.com/user` with your token. If this fails, the integration shows as disconnected in the dashboard.
+Takumo calls `GET https://api.github.com/user` with your token. Repeated failures move the integration to an error state.
 
 ---
 
@@ -74,9 +60,8 @@ Credentials are stored encrypted.
 
 ## Limitations
 
-- **Classic tokens only**: Fine-grained PATs don't yet support the `workflow` scope needed for full analysis.
-- **Read-only**: Takumo analyzes workflows but does not modify them. Auto-remediation PRs are created via the [GitHub source code integration](/integrations/github) if connected.
-- **GitHub.com and GHES**: Works with github.com. For GitHub Enterprise Server, ensure the API endpoint is reachable from Takumo.
+- **Read-only sync**: Syncing only reads workflows. When you ask for a remediation, Takumo opens a pull request that changes the workflow.
+- **GitHub.com only**: Works with github.com. GitHub Enterprise Server is not supported.
 
 ---
 

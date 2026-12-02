@@ -4,7 +4,7 @@ description: Custom Sentinel rules API
 icon: "wrench"
 ---
 
-Create and manage custom Sentinel rules programmatically. Rules are created as drafts, then published to activate them across your organization.
+Create and manage custom Sentinel rules programmatically. Rules are created as drafts, then published so they run in pull request scans.
 
 **Base URL:** `https://cloud.takumo.io/api/v1/rules`
 
@@ -209,7 +209,7 @@ curl -X DELETE "https://cloud.takumo.io/api/v1/rules/cm_abc123" \
 
 ## POST /rules/:ruleId/publish
 
-Publish a draft rule, making it active across your organization. Cannot publish an already-published or archived rule.
+Publish a draft rule, so it runs in pull request scans. Cannot publish an already-published or archived rule.
 
 **Scope:** `policies:write`
 
@@ -247,5 +247,5 @@ curl -X POST "https://cloud.takumo.io/api/v1/rules/cm_abc123/publish" \
 | Status | Meaning |
 |--------|---------|
 | `draft` | Created but not active. Can be edited and published. |
-| `published` | Active, enforced by Sentinel across the organization. |
-| `archived` | Deactivated via `DELETE`. No longer enforced. |
+| `published` | Published rules run in pull request scans. |
+| `archived` | Deactivated via `DELETE`. Archived rules do not run. |

@@ -71,10 +71,10 @@ This section describes what each service does once enforcement is on. In this re
 | `vault-service` | Writes are refused and reads are served. | Same as DEGRADED. | Same as DEGRADED. |
 | `brain-embedding`, `brain-indexer`, `brain-pattern`, `brain-query` | No change. | New work is refused. The indexer and embedding workers stop claiming jobs and the pattern job is skipped. | Same as UNVERIFIED. |
 | `takumo-stream-ingest` | No change. | No change. | New events are refused with 403. |
-| `takumo-stream-router` | No change. | No change. | Stops pulling and refuses replays. Messages wait in `TAKUMO_STREAM`, which keeps them for 7 days. |
+| `takumo-stream-router` | No change. | No change. | Stops pulling and refuses replays. Messages wait in `TAKUMO_STREAM`. |
 | `takumo-rtb` | Never refuses. | Never refuses. | Never refuses. |
 
-remove the sentence listing actions that are never refused, or list only those traced in lib/rtb/guard or deploy token, signing out a session, SCIM deprovisioning, disconnecting an integration, and key revocations at the coordinator. Customer deletions in the Brain services keep running. At LOCKED, the dashboard still serves sign in, the License page, device sign-in for the CLI and extension, and the safety pages (members, API keys, deploy tokens, integrations, account, settings, Move to Takumo Cloud and streaming keys).
+Customer deletions in the Brain services keep running. At LOCKED, the dashboard still serves sign in, the License page, device sign-in for the CLI and extension, and the safety pages (members, API keys, deploy tokens, integrations, account, settings, Move to Takumo Cloud and streaming keys).
 
 <Warning>Once enforcement is on, DEGRADED's "no new sessions" cannot be enforced against someone who administers the cluster. The 14 day DEGRADED window bounds that. At LOCKED the gateway refuses its four routes whatever the auth setup.</Warning>
 

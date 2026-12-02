@@ -84,16 +84,16 @@ const result = await response.json();
 |--------|-------------|
 | `member.invited` | Team member invited |
 | `member.removed` | Team member removed |
-| `member.role_changed` | Member role updated |
+| `member.role.changed` | Member role updated |
 | `apikey.created` | API key created |
 | `apikey.revoked` | API key revoked |
 | `policy.created` | Policy created |
 | `policy.updated` | Policy modified |
 | `policy.deleted` | Policy deleted |
-| `rule.published` | Custom rule published |
+| `custom_rule.published` | Custom rule published |
 | `sso.configured` | SSO settings changed |
-| `sso.enforced` | SSO enforcement toggled |
-| `brain.break_glass` | Brain break-glass activated |
+| `sso.activated` | SSO activated |
+| `security.break_glass.started` | Break-glass access started |
 | `settings.updated` | Organization settings changed |
 
 Audit entries are written by the application and the application cannot update or delete them.

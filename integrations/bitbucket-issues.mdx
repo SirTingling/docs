@@ -37,10 +37,9 @@ When Takumo detects an issue that meets your notification threshold:
 
 1. Maps the issue to a Bitbucket issue format:
    - **Title**: Issue title with severity and category
-   - **Content**: Full details in Markdown, including file location, detection context, and remediation guidance
-   - **Priority**: Mapped from Takumo severity (Critical → blocker, High → critical, Medium → major, Low → minor)
+   - **Content**: Severity, type, repository, detection time, risk score and remediation steps when the issue has them, with a link back to Takumo
+   - **Priority**: Critical maps to critical, High to major, Medium to minor, Low to trivial
    - **Kind**: Set to `bug` for security findings
-   - **Component**: Set to `security` if the component exists in the repository
 
 2. Creates the issue via the Bitbucket REST API
 
@@ -50,7 +49,7 @@ When Takumo detects an issue that meets your notification threshold:
 
 ## Health check
 
-Takumo verifies the connection by calling `GET https://api.bitbucket.org/2.0/repositories?role=member&pagelen=1` with basic auth (email + API token). If authentication fails, the integration is marked as disconnected.
+Takumo verifies the connection by calling `GET https://api.bitbucket.org/2.0/repositories?role=member&pagelen=1` with basic auth (email + API token). If the check keeps failing, the integration moves to an error state.
 
 ---
 
@@ -80,8 +79,8 @@ You can use both simultaneously. The source code integration handles scanning; t
 
 - **Bitbucket Cloud only**: Bitbucket Server/Data Center issue tracking is not currently supported via this integration.
 - **Issues must be enabled**: The target repository must have the Bitbucket issue tracker enabled in repository settings.
-- **One repository per org**: All Takumo issues go to a single Bitbucket repository. Use Bitbucket automation for further routing.
-- **No bidirectional sync**: Closing the Bitbucket issue does not automatically resolve the Takumo issue (webhook support planned).
+- **Default repository**: Set a default repository for automatic creation. You can choose another repository when you create an issue by hand.
+- **Status sync**: Closing the Bitbucket issue resolves the Takumo issue when the Bitbucket source code integration is connected and its webhook delivers issue events.
 
 ---
 

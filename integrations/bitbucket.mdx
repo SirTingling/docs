@@ -94,15 +94,14 @@ Build status key: `takumo-policy-check`. This appears in Bitbucket's merge check
 | Branch restrictions | Yes | Yes |
 | Required approvals | Yes | Yes |
 | CODEOWNERS | Yes | No |
-| Security scanning | No (native) | No (native) |
 
-<Note>Bitbucket doesn't have native secret scanning, code scanning, or Dependabot equivalents. Takumo evaluates your policies on pull requests and runs Sentinel on changed lines. The gateway protects requests that your tools send to AI providers.</Note>
+<Note>Takumo evaluates your policies on pull requests and runs Sentinel on changed lines. The gateway protects requests that your tools send to AI providers.</Note>
 
 ---
 
 ## Periodic sync
 
-In addition to webhooks, the Cloud Worker runs periodic Bitbucket sync jobs. The Cloud Worker syncs Bitbucket repository settings every 15 minutes. It does not replay missed pull request checks.
+In addition to webhooks, the Cloud Worker syncs Bitbucket repository settings every 15 minutes. It does not replay missed pull request checks.
 
 ---
 
@@ -114,7 +113,7 @@ In addition to webhooks, the Cloud Worker runs periodic Bitbucket sync jobs. The
 |-------|--------|
 | `pullrequest:created` | Policy check + Sentinel review |
 | `pullrequest:updated` | Policy check + Sentinel review |
-| `repo:push` | Brain re-indexing + compliance sync |
+| `repo:push` | Compliance sync |
 | `issue:updated` | Ticket sync |
 
 ### Server
@@ -123,7 +122,7 @@ In addition to webhooks, the Cloud Worker runs periodic Bitbucket sync jobs. The
 |-------|--------|
 | `pr:opened` | Policy check + Sentinel review |
 | `pr:from_ref_updated` | Policy check + Sentinel review |
-| `repo:refs_changed` | Brain re-indexing + compliance sync |
+| `repo:refs_changed` | Compliance sync |
 
 ---
 

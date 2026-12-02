@@ -1,12 +1,12 @@
 ---
 title: HashiCorp Vault
-description: Correlate leaked secrets with Vault-managed credentials for instant rotation
+description: Compare secrets synced from Vault with open secret Issues
 icon: "lock"
 ---
 
-<Note>Requires an Custom plan.</Note>
+<Note>Requires a Custom plan.</Note>
 
-Connect HashiCorp Vault to correlate leaked secrets with Vault-managed credentials. When Takumo detects a secret in your code, it checks whether the credential is managed by Vault, which speeds up rotation and remediation.
+Connect HashiCorp Vault so Takumo compares the names, paths and tags of secrets synced from Vault with open secret Issues and links likely matches.
 
 ---
 
@@ -108,24 +108,13 @@ For simpler setups, you can use a Vault token directly. The token must have read
 
 ## Health check
 
-The health check calls Vault's sys/health endpoint and confirms the server is reachable, initialized and unsealed. (not the generic catalog runner). Takumo authenticates with the provided credentials and attempts to list secrets at the configured mount path. A successful response confirms:
-
-- The Vault server is reachable
-- The credentials are valid
-- The mount path exists and is accessible
+The health check calls Vault's `sys/health` endpoint and confirms the server is reachable, initialized and unsealed.
 
 ---
 
 ## How correlation works
 
-When Takumo detects a secret in your code:
-
-1. Extracts the credential fingerprint
-2. Queries the connected Vault instance for matching entries
-3. If a match is found, links the detection to the Vault-managed secret
-4. Provides one-click rotation guidance in the dashboard
-
-This reduces response time from hours of manual investigation to seconds of automated correlation.
+Takumo compares the names, paths and tags of secrets synced from Vault with open secret Issues and links likely matches.
 
 ---
 

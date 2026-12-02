@@ -34,13 +34,12 @@ A standalone binary (`takumo-daemon`) listening on `127.0.0.1:19532`. The extens
 
 ### Auto-start
 
-The daemon starts automatically when the extension activates:
+The extension starts the daemon when it activates:
 
 1. Checks if a daemon is already running (health check)
 2. Validates the running daemon's version against `daemon-version.json`
 3. If outdated, stops the old daemon and starts an updated one
 4. If nothing is running, finds the binary and starts it
-5. Waits up to 5 seconds for availability (polling every 250ms)
 
 ### Detached process
 
@@ -104,7 +103,7 @@ For cached binaries, compares `version.txt` marker against the manifest tag. Mis
 
 ## WebSocket events
 
-Persistent connection to `ws://127.0.0.1:19532/events` with exponential backoff reconnect (1s to 30s).
+Persistent connection to `ws://127.0.0.1:19532/events`. The extension reconnects when it drops.
 
 | Event | When |
 |-------|------|
