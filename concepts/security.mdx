@@ -120,7 +120,7 @@ For teams using Takumo Cloud (dashboard, audit logs, policy management):
 - Role-based access controls
 - API requests to account data need a session or an API key. Health checks and signed webhooks are the exceptions
 - Audit log entries are written by the application, and the application cannot update or delete them
-- Access is limited by role. Audit log reads are scoped to the organization by row level security
+- Access is limited by role. Audit log reads are scoped to your organization
 
 ### On-premise deployments
 
@@ -149,7 +149,7 @@ When tokenized code is sent to AI providers (Claude, GPT, Copilot, etc.):
 | Secrets leaked in AI-generated code | Sentinel detects hardcoded secrets in responses |
 | AI-generated security vulnerabilities | Sentinel scans for SQL injection, XSS, command injection, insecure crypto |
 | GPL, LGPL and AGPL license notices in AI suggestions | Sentinel checks for license notices and SPDX tags in code |
-| Unauthorized access to audit data | Access is limited by role. Audit log reads are scoped to the organization by row level security |
+| Unauthorized access to audit data | Access is limited by role. Audit log reads are scoped to your organization |
 
 ### What Takumo does not protect against
 

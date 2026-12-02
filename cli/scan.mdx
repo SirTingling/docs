@@ -101,6 +101,6 @@ takumo-aegis scan ./src/ || (echo "Secrets found!" && exit 1)
 | Rust | `.rs` |
 | Java | `.java` |
 | Config | `.json`, `.yaml`, `.yml`, `.toml` |
-| Environment | `.env` |
+| Environment | files ending in `.env`, such as `prod.env` |
 
-These are the defaults. Change them with `--extensions`. Binary files are skipped, and so are dotfiles, `node_modules`, `target`, `dist` and similar directories.
+These are the defaults. Change them with `--extensions`. Binary files are skipped, and so are dotfiles (a file named `.env` is a dotfile, so it is skipped), `node_modules`, `target`, `dist` and similar directories.
