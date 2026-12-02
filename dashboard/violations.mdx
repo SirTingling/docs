@@ -10,11 +10,7 @@ The Violations page shows every time a governance policy was triggered. Violatio
 
 ## What triggers a violation
 
-A violation is created when:
-
-- Sentinel evaluates code and a **policy rule** fires in **Block** or **Warn** mode
-- A scan detects a pattern that matches an active policy condition
-- An API request is rejected due to policy constraints
+A violation is created when a pull request check finds a match for a policy rule in **Block** or **Warn** mode.
 
 Each violation records the policy that fired, the enforcement mode, and the context.
 
@@ -64,11 +60,10 @@ Results use cursor pagination for efficient access to large violation histories.
 
 Click a violation to see:
 
-- **Full context**: The code that triggered the violation
-- **Policy configuration**: The rule definition and thresholds
-- **Enforcement result**: What happened (code blocked, warning issued, or silently logged)
-- **Related detections**: If the violation was caused by a secret or vulnerability detection
-- **Actions taken**: Acknowledgements, remediation status
+- **Policy and rule**: The policy that fired and the rule condition
+- **Action taken**: What happened (blocked or warned)
+- **Repository, pull request and author**
+- **Timeline**: Acknowledgements and status changes
 
 ---
 

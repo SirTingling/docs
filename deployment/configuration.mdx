@@ -4,7 +4,7 @@ description: Environment variables and Helm values reference
 icon: "wrench"
 ---
 
-Complete reference for configuring all Takumo services. All values are set via Helm chart values, which generate Kubernetes ConfigMaps with the corresponding environment variables.
+Reference for the gateway, coordinator, stream, NATS and vault settings. Non-secret settings are set through Helm values, which render into ConfigMaps as environment variables.
 
 ## Gateway (Aegis Shield)
 
@@ -218,7 +218,7 @@ Which one to use:
 | `LOG_FORMAT` | `log.format` | `json` | Log format (`json` or `pretty`) |
 | `RUST_LOG` | `log.level` | `info,takumo=debug` | Rust log level directive |
 
-<Note>The `DATABASE_URL`, `NATS_NKEY_SEED`, `ENCRYPTION_KEY` (AES-256 base64 for destination credential encryption), S3 credentials, and cloud notify shared secret are all mounted from Kubernetes secrets, not from the ConfigMap.</Note>
+<Note>The database URL, NATS NKey seed and encryption key are read from Kubernetes Secrets. (AES-256 base64 for destination credential encryption), S3 credentials, and cloud notify shared secret are all mounted from Kubernetes secrets, not from the ConfigMap.</Note>
 
 ## NATS
 
@@ -374,7 +374,7 @@ Each service has resource requests and limits tuned for its workload:
 
 ## Pod security
 
-All charts enforce a restrictive security context by default: read-only root filesystem, no privilege escalation, all Linux capabilities dropped, and seccomp set to `RuntimeDefault`. The user/group IDs vary by base image:
+The Takumo service charts set a read-only root filesystem, no privilege escalation, all capabilities dropped and seccomp RuntimeDefault. Qdrant keeps a writable root filesystem. The user/group IDs vary by base image:
 
 | Service | UID/GID | Base image |
 |---------|---------|------------|

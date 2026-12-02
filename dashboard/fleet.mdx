@@ -4,9 +4,9 @@ description: Monitor and manage gateway instances
 icon: "server"
 ---
 
-The Fleet page shows every Aegis Shield gateway instance connected to your organization. Monitor health, manage join keys, and track connection state.
+The Fleet page shows the gateway instances connected to your organization and the install health they report.
 
-<Note>Fleet management requires the Pro or Enterprise plan and an On-Prem deployment. On a self-hosted install, your signed license sets the plan. See [Plan and Fleet access](/deployment/onprem#plan-and-fleet-access).</Note>
+<Note>Fleet management requires the Enterprise or Custom plan and an On-Prem deployment. On a self-hosted install, your signed license sets the plan. See [Plan and Fleet access](/deployment/onprem#plan-and-fleet-access).</Note>
 
 ## Fleet Overview
 
@@ -86,7 +86,7 @@ A refused gateway does not retry. It treats the refusal as permanent and runs st
 
 ### Revoking a Join Key
 
-Revoking a join key disconnects all gateway instances that authenticated with it. Those instances will need a new key to reconnect.
+Revoking a join key stops new registrations with it. A gateway already connected stays up until it reconnects.
 
 ## Gateway Settings
 

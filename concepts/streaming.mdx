@@ -26,7 +26,7 @@ flowchart LR
 2. Ingest checks the event and writes it to NATS JetStream for durable delivery.
 3. Stream Router reads each event and sends it to every destination whose subscriptions match it.
 4. A failed delivery is retried with backoff (5 attempts, starting at 1s and doubling, up to 60s). After that it goes to the dead letter queue.
-5. Every delivery attempt writes a receipt.
+5. Delivery results are recorded.
 
 ---
 
@@ -52,7 +52,7 @@ Failed deliveries are captured in the DLQ. You can:
 
 ### Receipts
 
-Every delivery attempt is tracked:
+Delivery results are tracked:
 - Delivery status (success, failed, pending)
 - HTTP response code
 - Timestamp
@@ -78,7 +78,7 @@ Every event is one JSON object:
 | `source_service` | string | `cloud` |
 | `source_ref` | string | the id of the record in Takumo |
 
-Detected secrets are sent as metadata about the finding (rule, file, line). The secret value is never in an event.
+Detected secrets are sent as metadata about the finding (rule, file, line). The detected value is not part of an event.
 
 How each destination type wraps the event:
 

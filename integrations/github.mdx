@@ -4,7 +4,7 @@ description: GitHub App for PR checks and scanning
 icon: "code"
 ---
 
-The Takumo GitHub App runs Sentinel on every pull request, enforces custom policies, ingests security alerts, and triggers Brain indexing on push.
+The Takumo GitHub App checks pull requests against your published custom rules, creates Issues from GitHub security alerts, and sends default branch pushes to Brain indexing where Brain is set up.
 
 ---
 
@@ -120,7 +120,7 @@ When Takumo identifies a fixable workflow issue, it can create a PR with the fix
 
 ## Brain indexing
 
-Push events trigger incremental re-indexing. When you push to a connected repo, Brain Indexer processes only the changed files and updates function signatures, patterns, and boundaries.
+Pushes to the default branch send changed files to Brain Indexer where Brain is set up (coming soon on Takumo Cloud).
 
 ---
 

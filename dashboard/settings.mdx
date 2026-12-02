@@ -11,8 +11,8 @@ Manage your organization's name, slug, and other general settings.
 Navigate to **Settings > General** to configure:
 
 - **Organization name**: The display name shown across the dashboard, in emails, and in team member views. Change it anytime.
-- **Slug**: The URL-friendly identifier for your organization (e.g., `cloud.takumo.io/org/your-slug`). Changing this updates all URLs, so update any bookmarks or integrations that reference the old slug.
-- **Timezone**: Affects how timestamps display in the dashboard. Audit log entries, "last seen" times, and billing cycle dates all use this timezone.
+- **Slug**: The identifier for your organization, used in your SAML and SCIM addresses.
+- **Timezone**: Used for report dates.
 
 ## Notifications
 
@@ -53,14 +53,8 @@ Only the current Owner can initiate a transfer. You must sign in within the last
 
 ### Delete Organization
 
-Permanently deletes the organization and everything associated with it:
+Marks the organization as deleted and revokes its Run the Business installs and credentials. Other records are kept.
 
-- All API keys are revoked instantly
-- All member associations are removed
-- All scan data, policies, and audit logs are deleted
-- All gateway instances are disconnected
-- Billing is cancelled
+<Warning>Deleting an organization removes access for its members and revokes its API keys and tokens.</Warning>
 
-<Warning>Deleting an organization is permanent and irreversible. All API keys stop working immediately. All data is deleted.</Warning>
-
-This action requires the Owner role. You must type the organization name to confirm deletion. There is no grace period and no recovery option.
+This action requires the Owner role. You must type the organization name to confirm deletion.

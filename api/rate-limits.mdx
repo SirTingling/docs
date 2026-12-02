@@ -4,7 +4,7 @@ description: Request limits and credit costs
 icon: "clock"
 ---
 
-Every API request is rate-limited. Limits are enforced per identifier (user ID, org ID, or IP address depending on the endpoint) using sliding window counters backed by Upstash Redis.
+Most Cloud API routes are rate limited. Limits are enforced per identifier (user ID, org ID, or IP address depending on the endpoint) using sliding window counters backed by Upstash Redis.
 
 ## Rate limiters
 

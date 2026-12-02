@@ -14,7 +14,6 @@ The top of the page shows:
 
 | Metric | Description |
 |--------|-------------|
-| **Scans this period** | Total code scans (Shield + Sentinel) in the current billing cycle |
 | **Credits used** | Credits consumed by scans, reviews, fix suggestions, and other operations |
 | **Credits remaining** | How many credits are left in your plan |
 | **API calls** | Total API requests made via API keys |
@@ -27,10 +26,8 @@ The cost forecast shows **Not enough data yet** until credits have been used in 
 
 A chart shows daily usage over the selected period (7, 30, or 90 days). You can view by:
 
-- **Scan type**: Shield scans, Sentinel reviews, code reviews
-- **Feature**: Transforms, Brain queries, secret detection
-- **API key**: Which key generated the most traffic
-- **Member**: Per-user usage (for session-based scans)
+- **Action**: What the credits were spent on
+- **Model**: Which model ran the call
 
 ---
 
@@ -38,7 +35,7 @@ A chart shows daily usage over the selected period (7, 30, or 90 days). You can 
 
 The Usage page shows credits and activity. Every plan limit, with your usage against it, is on the [Limits](/dashboard/limits) page. Takumo does not enforce limits by operation, so the per action counts here have no ceiling of their own. Credits are the one metered cap.
 
-When you reach 80% of your included credits, a warning banner appears. Free stops at the cap. Paid plans follow the spending cap you set under [Billing](/dashboard/billing).
+A warning banner appears as you approach your included credits. Free stops at the cap. Paid plans follow the spending cap you set under [Billing](/dashboard/billing).
 
 ---
 
@@ -63,7 +60,7 @@ Credits reset at the start of each billing cycle. Free credits reset every month
 
 Gateway rate limits are separate from credit limits and follow your plan. See [Gateway limits by plan](/api/rate-limits#gateway-limits-by-plan).
 
-Rate limit headers (`X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After`) are included in every API response. See [Error Codes](/reference/error-codes) for details.
+Gateway responses include `X-RateLimit-Remaining` and `X-RateLimit-Reset`. A 429 includes `Retry-After`. See [Error Codes](/reference/error-codes) for details.
 
 ------|-----------------|----------------|
 | Free | 30 | 500 |
@@ -71,7 +68,7 @@ Rate limit headers (`X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After`)
 | Enterprise | 120 | 5,000 |
 | Custom | 500 | 20,000 |
 
-Rate limit headers (`X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After`) are included in every API response. See [Error Codes](/reference/error-codes) for details. For a full breakdown of per-operation rate limits, see [Plan Comparison](/reference/plan-comparison).
+Gateway responses include `X-RateLimit-Remaining` and `X-RateLimit-Reset`. A 429 includes `Retry-After`. See [Error Codes](/reference/error-codes) for details. For a full breakdown of per-operation rate limits, see [Plan Comparison](/reference/plan-comparison).
 
 ---
 

@@ -1,12 +1,12 @@
 ---
 title: Supported Patterns
-description: All secret types Takumo detects
+description: Secret types Takumo detects
 icon: "list"
 ---
 
 # Supported Patterns
 
-Everything Takumo can detect and tokenize. These are the patterns implemented in the detection engine (`takumo-aegis-core`).
+These are the patterns implemented in the detection engine (`takumo-aegis-core`). Detected secrets are tokenized. A format not listed here is not detected.
 
 <Note>
 All credentials on this page are fake examples. AWS keys use [AWS's official example format](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). Never use real credentials in documentation.
@@ -57,6 +57,7 @@ Live keys are detected at higher priority (98) than test keys (75). Both are fla
 | Pattern ID | Name | Format | Token Label |
 |------------|------|--------|-------------|
 | `github-token` | GitHub Token | `ghp_`, `gho_`, `ghu_`, `ghs_`, or `ghr_` + 30+ alphanumeric | `TOKEN` |
+| `github-fine-grained-token` | GitHub Fine-grained Token | `github_pat_` + 36+ alphanumeric or underscore | `TOKEN` |
 
 ```
 ghp_<30+ alphanumeric characters>
@@ -66,6 +67,27 @@ gho_<30+ alphanumeric characters>
 <Info>
 This single pattern covers personal access tokens (`ghp_`), OAuth tokens (`gho_`), user-to-server tokens (`ghu_`), server-to-server tokens (`ghs_`), and refresh tokens (`ghr_`).
 </Info>
+
+### AI providers
+
+| Pattern ID | Name | Format | Token Label |
+|------------|------|--------|-------------|
+| `anthropic-api-key` | Anthropic API Key | `sk-ant-` + 32+ characters | `KEY` |
+| `openai-api-key` | OpenAI API Key | `sk-proj-`, `sk-svcacct-`, or `sk-admin-` + 20+ characters, or the legacy `sk-` form | `KEY` |
+
+### Email and messaging
+
+| Pattern ID | Name | Format | Token Label |
+|------------|------|--------|-------------|
+| `sendgrid-api-key` | SendGrid API Key | `SG.` + 22 characters + `.` + 43 characters | `KEY` |
+| `twilio-api-key` | Twilio API Key | `SK` + 32 hex characters | `KEY` |
+| `twilio-secret` | Twilio API Secret or Auth Token | Twilio secret or auth token assignment | `SECRET` |
+
+### Google
+
+| Pattern ID | Name | Format | Token Label |
+|------------|------|--------|-------------|
+| `google-api-key` | Google API Key | `AIza` + 35+ characters | `KEY` |
 
 ### npm
 
@@ -165,6 +187,8 @@ Takumo detects secrets assigned to variables with suspicious names. These patter
 | `secret-assignment` | Secret in Assignment | `secret`, `api_secret`, `client_secret`, `app_secret` | `SECRET` |
 | `auth-token-assignment` | Auth Token in Assignment | `auth_token`, `access_token`, `refresh_token`, `bearer_token` | `TOKEN` |
 | `generic-api-key-assignment` | Generic API Key in Assignment | `api_key`, `apikey`, `api-key`, `api_secret` | `KEY` |
+| `auth-token-hex32` | Auth Token (32 hex) | `auth_token` assigned a 32 character hex value | `SECRET` |
+| `password-assignment-unquoted` | Password in Config (unquoted) | An unquoted value assigned to a password key in a config style file | `SECRET` |
 
 ```typescript
 // All detected

@@ -1,12 +1,12 @@
 ---
 title: Getting Started
-description: Your first 5 minutes with Takumo
+description: Your first scan with Takumo
 icon: "rocket"
 ---
 
 # Getting Started
 
-From install to your first scan in under 5 minutes.
+Install the extension, then open a file.
 
 ---
 
@@ -40,7 +40,7 @@ From install to your first scan in under 5 minutes.
     const config = {
       db: "postgres://admin:supersecret@prod.internal:5432/app",
       key: "AKIAIOSFODNN7EXAMPLE",
-      stripe: "sk_test_abc123EXAMPLE"
+      stripe: "sk_test_abc123EXAMPLEabc123EXAMPLE"
     };
 
     function handleInput(userInput: string) {
@@ -49,7 +49,7 @@ From install to your first scan in under 5 minutes.
     }
     ```
 
-    Save it. You should see 5+ diagnostics: 3 secrets and 2 security issues (SQL injection, eval usage).
+    Save it. You should see diagnostics for the database URL, the AWS key, the SQL built from `userInput` and the `eval` call.
   </Step>
 
   <Step title="Use quick fixes" icon="zap">
@@ -78,7 +78,7 @@ Demo mode covers scanning and secret detection. For the full feature set, sign i
 1. Press `Cmd+Shift+P` → "Takumo: Sign In with Browser"
 2. A browser tab opens with a code like `ABCD-1234`
 3. Sign in on cloud.takumo.io and approve the device
-4. The extension detects authorization automatically
+4. The extension reads the sign in state from the daemon
 
 Signing in unlocks:
 - AI-powered code transforms
@@ -97,7 +97,7 @@ Signing in unlocks:
     Configure scan triggers and understand diagnostics
   </Card>
   <Card title="Secret Detection" icon="key" href="/studio/secrets">
-    30+ patterns with language-aware quick fixes
+    The patterns on Supported Patterns, with quick fixes
   </Card>
   <Card title="AI Transforms" icon="wand" href="/studio/transforms">
     Fix security issues with AI-powered rewrites

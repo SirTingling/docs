@@ -4,7 +4,7 @@ description: Run Takumo scans as GitHub Actions workflow steps
 icon: "play"
 ---
 
-Run Takumo scans as GitHub Actions workflow steps. Takumo discovers your workflows, analyzes them for security risks, and monitors runs for credential exposure.
+Run Takumo scans as GitHub Actions workflow steps. Takumo lists the workflows in your repositories, up to your plan's pipeline limit., analyzes them for security risks, and monitors runs for credential exposure.
 
 ---
 
@@ -68,7 +68,7 @@ Takumo verifies connectivity by calling `GET https://api.github.com/user` with y
 | **Required scopes** | `workflow`, `actions:read` |
 | **Auth method** | Bearer token (`Authorization: token <PAT>`) |
 
-Credentials are stored encrypted. The token is never displayed after initial setup.
+Credentials are stored encrypted.
 
 ---
 

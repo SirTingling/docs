@@ -1,6 +1,6 @@
 ---
 title: Datadog
-description: Send security metrics and events to Datadog
+description: Send security events to Datadog Logs by adding a Datadog destination under Dashboard > Streaming.
 icon: "search"
 ---
 
@@ -20,7 +20,7 @@ Send security metrics and events from Takumo to Datadog. Detections and incident
     Go to **Dashboard > Integrations > Datadog**. Enter your API key and (optionally) your Datadog site.
   </Step>
   <Step title="Verify connection">
-    Takumo validates the API key against the Datadog validation endpoint. If the key is valid, the integration shows as connected.
+    Takumo calls the validate endpoint with the key as a bearer token and treats any 2xx response as healthy. If the key is valid, the integration shows as connected.
   </Step>
 </Steps>
 

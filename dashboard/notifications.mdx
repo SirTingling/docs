@@ -22,7 +22,6 @@ The notification center surfaces incidents, policy violations, member changes, a
 | **In-app** | Notification bell in the dashboard (always on) |
 | **Email** | Sent to your registered email address |
 | **Webhook** | HTTP POST to your configured endpoint |
-| **Extension** | VS Code notification via the daemon WebSocket |
 
 ## Preferences
 
@@ -35,7 +34,7 @@ Navigate to **Settings > Notifications** to configure:
 
 ## Real-time
 
-Dashboard notifications arrive in real-time via WebSocket. No page refresh needed. The notification bell shows unread count.
+Notifications refresh every 30 seconds, and arrive sooner when your deployment has pub/sub configured. The notification bell shows unread count.
 
 In the extension, incident alerts arrive as VS Code notifications with action buttons (acknowledge, view details).
 

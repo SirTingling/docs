@@ -42,7 +42,7 @@ This is a hard requirement, not a suggestion. Members who don't complete MFA set
 
 Verify ownership of your email domain. Once verified, this enables:
 
-- **Auto-join**: Users who sign up with a matching email domain can automatically join your organization without an explicit invitation.
+- **Domain verification**: Verify ownership of your email domain with a DNS TXT record. Once verified, people with an email at that domain can sign in with SSO.
 - **Domain trust**: Verified domains appear in your security settings as trusted, giving you confidence that members with those email addresses are legitimate.
 
 Verification works via DNS TXT record. Add the provided record to your domain's DNS, then click verify in the dashboard.
@@ -58,7 +58,7 @@ Configure SAML-based single sign-on with your identity provider. Supported provi
 - **Google Workspace**
 - Any SAML 2.0-compliant identity provider
 
-Once SSO is configured, members authenticate through your IdP instead of using email/password. You can optionally enforce SSO-only access, which disables password login entirely.
+Once SSO is configured, members authenticate through your IdP instead of using email/password. You can optionally enforce SSO-only access, which disables password login, except one time 60 minute emergency access for a designated Owner.
 
 ## SCIM Provisioning
 
@@ -69,7 +69,7 @@ Automatically sync team members from your identity provider. When someone is add
 SCIM handles:
 
 - **Provisioning**: New users in your IdP are automatically invited to your Takumo organization
-- **Deprovisioning**: Users removed from your IdP are automatically suspended in Takumo
+- **Deprovisioning**: Users removed from your IdP are deactivated in Takumo
 - **Role mapping**: Map IdP groups to Takumo roles
 
 ## IP Allowlist

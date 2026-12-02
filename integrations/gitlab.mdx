@@ -15,7 +15,7 @@ Connect GitLab to run Sentinel on merge requests, sync security features, and tr
     Go to **Dashboard > Integrations > GitLab** and click **Connect**. Enter a Personal Access Token (PAT) with `api` scope. For self-hosted instances, also enter your GitLab URL.
   </Step>
   <Step title="Select projects">
-    Takumo fetches all projects you have access to (minimum Reporter level). Select which projects to track.
+    Takumo fetches the projects you are a member of. Select which projects to track.
   </Step>
   <Step title="Configure webhook">
     Takumo registers a webhook on each selected project for push and merge request events.
@@ -73,7 +73,7 @@ Takumo parses your `.gitlab-ci.yml` and detects:
 - Dependency scanning jobs
 - Container scanning jobs
 
-If these are missing, Takumo flags the gap in the repository's compliance score.
+If secret detection or dependency scanning jobs are missing, Takumo flags the gap in the repository's compliance data.
 
 ---
 

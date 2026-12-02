@@ -1,6 +1,6 @@
 ---
 title: Elasticsearch
-description: Index security events into Elasticsearch or OpenSearch
+description: Index security events into Elasticsearch by adding an Elasticsearch destination under Dashboard > Streaming.
 icon: "search"
 ---
 
@@ -20,7 +20,7 @@ Index security events from Takumo into Elasticsearch or OpenSearch. Detections a
     Go to **Dashboard > Integrations > Elasticsearch**. Enter your cluster URL and (optionally) an API key.
   </Step>
   <Step title="Verify connection">
-    Takumo sends a health check to `CLUSTER_URL/_cluster/health`. If the cluster responds, the integration shows as connected.
+    Takumo sends a health check to `CLUSTER_URL/_cluster/health`. A 2xx response from _cluster/health marks the integration healthy. The check does not test write access.
   </Step>
 </Steps>
 
@@ -49,7 +49,7 @@ If an API key is provided, it is sent as a bearer token in the `Authorization` h
 
 ## OpenSearch compatibility
 
-This integration works with both Elasticsearch and OpenSearch. The same credential fields and health check apply. Takumo uses the standard `_cluster/health` and `_bulk` APIs, which are compatible with both.
+This integration uses the Elasticsearch _bulk API. OpenSearch has not been tested. The same credential fields and health check apply. Takumo uses the standard `_cluster/health` and `_bulk` APIs, which are compatible with both.
 
 ---
 

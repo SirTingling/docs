@@ -96,13 +96,13 @@ Build status key: `takumo-policy-check`. This appears in Bitbucket's merge check
 | CODEOWNERS | Yes | No |
 | Security scanning | No (native) | No (native) |
 
-<Note>Bitbucket doesn't have native secret scanning, code scanning, or Dependabot equivalents. Takumo fills this gap with Sentinel scanning on PRs and the gateway's outbound protection.</Note>
+<Note>Bitbucket doesn't have native secret scanning, code scanning, or Dependabot equivalents. Takumo evaluates your policies on pull requests and runs Sentinel on changed lines. The gateway protects requests that your tools send to AI providers.</Note>
 
 ---
 
 ## Periodic sync
 
-In addition to webhooks, the Cloud Worker runs periodic Bitbucket sync jobs. This catches any webhook misses and keeps compliance data current.
+In addition to webhooks, the Cloud Worker runs periodic Bitbucket sync jobs. The Cloud Worker syncs Bitbucket repository settings every 15 minutes. It does not replay missed pull request checks.
 
 ---
 

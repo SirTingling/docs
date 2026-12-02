@@ -218,7 +218,7 @@ After 3 failed attempts, the delivery is moved to the Dead Letter Queue. Failed 
 A delivery is considered failed if:
 
 - Your endpoint returns a non-2xx status code
-- The connection times out (10 second timeout)
+- The request times out (5 second connect, 30 second total)
 - DNS resolution fails
 
 ## Best practices

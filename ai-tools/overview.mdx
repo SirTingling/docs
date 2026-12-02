@@ -6,7 +6,7 @@ icon: "zap"
 
 # AI Tool Integrations
 
-Takumo works with any AI tool that lets you set a custom API endpoint. Point it at your gateway, and secrets get tokenized before they leave your machine.
+Takumo works with any AI tool that lets you set a custom API endpoint. Point it at your gateway, and detected secrets are tokenized before they reach the AI provider.
 
 <Note>A self-hosted gateway accepts the Takumo API keys of the organization its join key belongs to, sent as `Authorization: Bearer`. See [Send a first request](/deployment/install#send-a-first-request).</Note>
 
@@ -35,7 +35,7 @@ Takumo works with any AI tool that lets you set a custom API endpoint. Point it 
 | Tool | Method | Page |
 |------|--------|------|
 | Cursor | API base URL | [Setup](/ai-tools/cursor) |
-| GitHub Copilot | Proxy configuration | [Setup](/ai-tools/copilot) |
+| GitHub Copilot | CLI pre-processing | [Setup](/ai-tools/copilot) |
 | Continue.dev | Provider config | [Setup](/ai-tools/continue) |
 | Windsurf | API base URL | [Setup](/ai-tools/windsurf) |
 | Claude Code | Environment variable | [Setup](/ai-tools/claude-code) |
@@ -46,27 +46,27 @@ Takumo works with any AI tool that lets you set a custom API endpoint. Point it 
 <Note>
   The gateway proxy approach requires zero plugins. You change one URL in your AI tool's settings and every request goes through your gateway. That's it.
 
-  For deeper integration (real-time scanning, secret quick-fixes, AI transforms and Brain context), install [Takumo Studio](/studio/overview), the VS Code / Cursor extension.
+  For scanning in your editor, install [Takumo Studio](/studio/overview), the VS Code / Cursor extension.
 </Note>
 
 ## What the gateway does
 
-Every request that passes through the gateway gets the same treatment:
+Every request that passes through the gateway is treated the same way:
 
 1. **Outbound**: Scans your code for secrets, replaces them with tokens, forwards to the AI provider
-2. **Inbound**: Scans the AI response for tokens, replaces them with your real secrets, returns to your tool
+2. **Inbound**: Scans the AI response for tokens, replaces them with the real secrets, returns to your tool
 
-The AI provider never sees your credentials. Your tool never knows the difference.
+The AI provider never sees a credential Takumo has detected.
 
 ```typescript
 // What you write
 const db = "postgres://admin:supersecret@prod.internal:5432/app";
 
 // What the AI provider receives
-const db = "__TAKUMO_v1_CONN_a1b2c3d4__";
+const db = "__TAKUMO_v1_CONN_22c14f311a60__";
 
 // What you get back
 const db = "postgres://admin:supersecret@prod.internal:5432/app";
 ```
 
-Each tool page has specific setup instructions. The pattern is always the same: change the API URL, set your key, done.
+Each tool page has specific setup instructions. Change the API URL and send your Takumo API key as `Authorization: Bearer`. Each tool page shows which setting does that.

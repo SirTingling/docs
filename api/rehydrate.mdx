@@ -48,7 +48,7 @@ session.tokenize(original, 'config.ts');
 // Later, rehydrate AI's response
 const aiResponse = `
 // Added validation
-const apiKey = "__TAKUMO_v1_KEY_a1b2c3d4__";
+const apiKey = "__TAKUMO_v1_KEY_22c14f311a60__";
 if (!apiKey) {
   throw new Error("API key is required");
 }
@@ -73,9 +73,9 @@ If the same token appears multiple times, all instances are replaced:
 
 ```typescript
 const aiResponse = `
-const primary = "__TAKUMO_v1_CONN_abc123__";
-const fallback = "__TAKUMO_v1_CONN_abc123__";
-console.log("Connecting to " + "__TAKUMO_v1_CONN_abc123__");
+const primary = "__TAKUMO_v1_CONN_e99a18c428cb__";
+const fallback = "__TAKUMO_v1_CONN_e99a18c428cb__";
+console.log("Connecting to " + "__TAKUMO_v1_CONN_e99a18c428cb__");
 `;
 
 const result = session.rehydrate(aiResponse);
@@ -91,18 +91,18 @@ If Claude hallucinates a token that doesn't exist in the vault:
 
 ```typescript
 const aiResponse = `
-const real = "__TAKUMO_v1_KEY_a1b2c3d4__";      // In vault
-const fake = "__TAKUMO_v1_KEY_xxxxxxxx__";      // NOT in vault
+const real = "__TAKUMO_v1_KEY_22c14f311a60__";      // In vault
+const fake = "__TAKUMO_v1_KEY_xxxxxxxxxxxx__";      // NOT in vault
 `;
 
 const result = session.rehydrate(aiResponse);
 
 console.log(result.content);
 // const real = "sk_live_abc123";                // Replaced
-// const fake = "__TAKUMO_v1_KEY_xxxxxxxx__";    // Left as-is
+// const fake = "__TAKUMO_v1_KEY_xxxxxxxxxxxx__";    // Left as-is
 
 console.log(result.warnings);
-// [{ type: 'unknown-token', token: '__TAKUMO_v1_KEY_xxxxxxxx__', message: '...' }]
+// [{ type: 'unknown-token', token: '__TAKUMO_v1_KEY_xxxxxxxxxxxx__', message: '...' }]
 ```
 
 ## Must use same session

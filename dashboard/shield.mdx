@@ -14,8 +14,6 @@ The Shield page shows how Aegis Shield is performing across your organization: s
 |--------|-------------|
 | **Total scans** | Code snippets processed through Shield |
 | **Secrets detected** | Unique secrets found and tokenized |
-| **Tokenization rate** | Percentage of requests that contained at least one secret |
-| **Rehydration success** | Percentage of tokens successfully restored in responses |
 
 ---
 
@@ -49,10 +47,8 @@ Shield metrics come from the gateway. Every request that passes through the Taku
 
 1. Number of secrets detected in the outbound request
 2. Categories of secrets found
-3. Number of tokens rehydrated in the inbound response
-4. Latency added by tokenization/rehydration
 
-No secret values are ever transmitted, only metadata (category, count, timing).
+Secret values are not transmitted to the dashboard, only metadata (category and count).
 
 ---
 

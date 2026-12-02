@@ -34,7 +34,7 @@ Any AI tool that lets you set a custom API endpoint works with Takumo. The patte
   </Step>
 </Steps>
 
-That's it. Requests go through the gateway. Secrets get tokenized. Responses get rehydrated.
+Requests go through the gateway. Detected secrets get tokenized. Responses get rehydrated.
 
 ## Common provider URLs
 
@@ -126,22 +126,7 @@ Some tools don't let you change the API URL. For those, use the Takumo CLI to pr
 takumo-aegis tokenize src/config.ts
 ```
 
-This prints the tokenized version to stdout. Copy and paste it into your AI tool. When you get a response back, rehydrate it:
-
-```bash
-# Pipe the AI response through rehydrate
-echo "AI response here" | takumo-aegis rehydrate
-```
-
-Or use the `shield` command for a full round-trip:
-
-```bash
-takumo-aegis shield src/config.ts --prompt "Add connection pooling"
-```
-
-<Note>
-  If your tool doesn't support custom endpoints, use the Takumo CLI to pre-process files. Run `takumo-aegis tokenize` on your code before pasting it into any AI tool, and `takumo-aegis rehydrate` on the response to restore secrets.
-</Note>
+This prints the tokenized version to stdout. Copy and paste it into your AI tool. The CLI does not restore tokens in the response.
 
 ## Verifying it works
 

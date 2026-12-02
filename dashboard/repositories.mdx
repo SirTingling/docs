@@ -14,7 +14,7 @@ The Repositories page lists all connected repos with their security posture, det
 |--------|-------------|
 | **Name** | Repository name (org/repo format) |
 | **Provider** | GitHub, GitLab, or Bitbucket |
-| **Posture score** | Security posture rating (A through D) based on Brain analysis |
+| **Risk** | Risk level for the repository |
 | **Open issues** | Number of unresolved security issues |
 | **Last scanned** | Most recent Shield or Sentinel scan |
 | **Brain status** | Indexing status: Indexed, Indexing, Not indexed |
@@ -62,21 +62,7 @@ Repositories are connected through integrations:
 | **GitLab** | Connect via [OAuth](/integrations/gitlab), then select repos to sync |
 | **Bitbucket** | Connect via [OAuth or App Password](/integrations/bitbucket). Repos sync automatically |
 
-Once connected, Takumo monitors push events via webhooks and scans on every code change.
-
----
-
-## Posture scoring
-
-Brain assigns a posture score based on:
-
-| Factor | Weight | Description |
-|--------|--------|-------------|
-| Secret hygiene | 30% | No hardcoded secrets, proper `.env` usage |
-| Error handling | 20% | Consistent error handling patterns |
-| Auth patterns | 20% | Secure authentication and authorization |
-| Dependency risk | 15% | Up-to-date dependencies, no known vulnerabilities |
-| Code patterns | 15% | Following team conventions and best practices |
+Once connected, Takumo reads pull request events through webhooks and checks the changes in each pull request.
 
 ---
 

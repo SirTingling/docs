@@ -69,7 +69,8 @@ takumo-aegis scan ./src/ --ignore "**/*.test.ts" --ignore "**/fixtures/**"
 | Option | Description |
 |--------|-------------|
 | `--ignore <pattern>` | Glob pattern to exclude (can use multiple times) |
-| `--no-recursive` | Don't scan subdirectories |
+| `--extensions, -e <list>` | Comma-separated extensions to scan |
+| `--no-gitignore` | Do not respect `.gitignore` files |
 
 ## CI/CD usage
 
@@ -94,11 +95,12 @@ takumo-aegis scan ./src/ || (echo "Secrets found!" && exit 1)
 
 | Type | Extensions |
 |------|------------|
-| JavaScript/TypeScript | `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs` |
+| TypeScript and JavaScript | `.ts`, `.js` |
 | Python | `.py` |
 | Go | `.go` |
 | Rust | `.rs` |
+| Java | `.java` |
 | Config | `.json`, `.yaml`, `.yml`, `.toml` |
-| Environment | `.env`, `.env.*` |
+| Environment | `.env` |
 
-Binary files are automatically skipped.
+These are the defaults. Change them with `--extensions`. Binary files are skipped, and so are dotfiles, `node_modules`, `target`, `dist` and similar directories.

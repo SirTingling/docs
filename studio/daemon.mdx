@@ -6,7 +6,7 @@ icon: "server"
 
 # The Daemon
 
-The daemon is a local HTTP server that does the actual work. Scanning, secret detection, transforms and auth are handled by a single Rust binary running on your machine.
+The daemon is a local HTTP server that does the actual work. Scanning and secret detection run in a single Rust binary on your machine. Transforms and Brain context go through it to Aegis Shield and Takumo Cloud.
 
 ---
 
@@ -26,7 +26,7 @@ A standalone binary (`takumo-daemon`) listening on `127.0.0.1:19532`. The extens
 | `/auth/*` | Various | Login, logout, device flow |
 | `/rules` | GET/POST | Custom rules |
 | `/incidents` | GET | Policy violation incidents |
-| `/events` | WebSocket | Real-time event stream |
+| `/events` | WebSocket | Event stream |
 
 ---
 
@@ -86,7 +86,7 @@ When no binary is found, the extension downloads automatically:
   </Step>
 </Steps>
 
-Platforms: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`.
+Platforms: `darwin-arm64`, `linux-x64`, `linux-arm64`, `win32-x64`.
 
 ---
 

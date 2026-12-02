@@ -15,11 +15,11 @@ The Takumo daemon is a local HTTP server written in Rust. It runs on your machin
 | Capability | Description |
 |------------|-------------|
 | **Scanning** | Runs Sentinel rules against your code locally |
-| **Secret detection** | 30+ pattern matchers for secrets |
+| **Secret detection** | Pattern matchers for secrets (see [Supported Patterns](/patterns/supported)) |
 | **AI transforms** | Sends code to Aegis Shield for AI-powered rewrites |
 | **Brain context** | Queries Brain for workspace intelligence |
 | **Auth management** | Device flow, API key auth, session management |
-| **Policy enforcement** | Fetches and applies org policies |
+| **Policies** | Fetches the organization policy version and keeps it in a local cache |
 | **Incident notifications** | Receives and surfaces org security violations |
 
 ---
@@ -33,11 +33,11 @@ The extension talks to the daemon over two channels:
 | HTTP | `http://127.0.0.1:19532/*` | Request/response for scans, transforms, auth |
 | WebSocket | `ws://127.0.0.1:19532/events` | Real-time event stream |
 
-All traffic is local. Your code doesn't leave your machine unless a transform or Brain query explicitly calls a remote service.
+Traffic between the extension and the daemon stays on 127.0.0.1. Your code doesn't leave your machine unless a transform or Brain query explicitly calls a remote service.
 
 ---
 
-## Resilience (v0.3.0+)
+## Resilience (since v0.3.0)
 
 The daemon has built-in resilience for cloud and gateway connections:
 
@@ -45,7 +45,6 @@ The daemon has built-in resilience for cloud and gateway connections:
 |---------|---------|
 | **Circuit breaker** | Separate breakers for gateway and cloud. Opens after consecutive failures, half-opens to probe recovery. |
 | **Retry with jitter** | Failed requests retry with exponential backoff and full jitter to avoid thundering herd. |
-| **Prometheus metrics** | Resilience metrics exposed for monitoring (circuit state, retry counts, latency). |
 
 Circuit breaker state changes are broadcast to the extension via `CircuitBreakerStateChanged` WebSocket events.
 
@@ -56,7 +55,6 @@ Circuit breaker state changes are broadcast to the extension via `CircuitBreaker
 | Platform | Binary name |
 |----------|-------------|
 | macOS Apple Silicon | `takumo-daemon` (arm64) |
-| macOS Intel | `takumo-daemon` (x64) |
 | Linux x64 | `takumo-daemon` |
 | Linux ARM64 | `takumo-daemon` |
 | Windows x64 | `takumo-daemon.exe` |

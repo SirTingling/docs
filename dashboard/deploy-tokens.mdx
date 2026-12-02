@@ -6,7 +6,7 @@ icon: "container"
 
 Deploy tokens are credentials your Kubernetes cluster uses to pull Takumo container images from `cr.takumo.io`. Each token is scoped to a single workspace and can be revoked at any time without disrupting other workspaces.
 
-Use a deploy token when you install Aegis Shield, Gateway Coordinator, Vault, or Sentinel via Helm. The token authenticates every image pull against the Takumo registry. Takumo keeps a per-workspace audit trail, and you can revoke a token the moment it is exposed.
+Use a deploy token when you install Aegis Shield, Gateway Coordinator, Vault, or Sentinel via Helm. The token authenticates image pulls from cr.takumo.io. Takumo records token creation and revocation in the audit log. A revoked token is refused at the next login, and a pull already authorized can finish.
 
 ## Creating a Token
 
@@ -140,4 +140,4 @@ You don't need a deploy token in this flow. Your internal registry's pull creden
 - Lookups are scoped by workspace ID + token hash, so a token leaked from one workspace can't be replayed against another workspace.
 - Revoked and expired tokens are refused at the registry edge on the next login or token request (`401 unauthorized`). A pull that was already authorized can continue for up to 600 seconds.
 - Token activity (`pullCount`, `lastUsedAt`) is updated asynchronously; expect a few seconds of lag.
-- The registry edge is in **enforce mode**: anonymous pulls and pulls with invalid credentials return `401 unauthorized`. Every pull through `cr.takumo.io` requires a valid deploy token.
+- Pulls from `cr.takumo.io` need valid deploy token credentials.

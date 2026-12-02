@@ -1,14 +1,14 @@
 ---
 title: Audit Log
-description: Track every action in your organization
+description: Review the significant actions Takumo records
 icon: "list"
 ---
 
-The audit log records every significant action in your organization. Who did what, when, and from where.
+The audit log records the significant actions Takumo tracks: member and role changes, API key, deploy token and join key lifecycle, policy and rule changes, SSO and security settings, sign in events and billing changes. Who did what, when, and from where.
 
 ## What Gets Logged
 
-Every action that changes state in your organization is recorded:
+These actions are recorded:
 
 - **Organization changes**: Name updates, slug changes, settings modifications
 - **Member changes**: Invitations sent, roles changed, members removed or suspended
@@ -16,7 +16,7 @@ Every action that changes state in your organization is recorded:
 - **API key lifecycle**: Key creation, scope changes, disabling, deletion
 - **Policy changes**: Policy creation, edits, deletions, version updates
 - **Security setting changes**: MFA enforcement toggled, domain verification, IP allowlist updates
-- **Billing events**: Plan changes, payment method updates, credit purchases
+- **Billing events**: Plan changes and billing orders
 
 ## Viewing the Log
 
@@ -35,33 +35,25 @@ Filter the log by **actor** to see everything a specific team member has done. U
 
 ## Immutability
 
-Audit logs are append-only. They cannot be modified or deleted by anyone, including the Owner. This guarantees a tamper-proof record for compliance and incident investigation.
+Takumo has no screen or API that edits or deletes audit entries.
 
 ## Plan Availability
 
-| Plan | Audit Log | Retention |
-|------|-----------|-----------|
+| Plan | Audit Log | History window |
+|------|-----------|----------------|
 | Free | Not available | 7 days |
 | Pro | Yes | 30 days |
 | Enterprise | Yes | 90 days |
 | Custom | Yes | 365 days |
 
-After the retention period, entries are permanently removed.
+Entries older than the window are hidden, not deleted, and appear again if you upgrade.
 
 ## Custom Features
 
-Custom plans unlock additional audit capabilities:
-
-<Accordion title="SIEM Export">
-  Forward audit events to your Security Information and Event Management system. Takumo supports standard log formats so your existing SIEM ingestion pipelines work without modification.
-</Accordion>
-
-<Accordion title="Audit Webhooks">
-  Receive real-time notifications when specific actions occur. Configure webhook endpoints and filter by action type to get only the events you care about.
-</Accordion>
+Custom plans keep a longer history window:
 
 <Accordion title="Extended Retention">
-  Custom-plan audit logs are retained for 365 days. For organizations with regulatory requirements that exceed this, contact us about custom retention policies.
+  Custom plans show 365 days of audit history.
 </Accordion>
 
 <Note>Audit log access requires the `audit.read` permission. Export requires `audit.export`.</Note>

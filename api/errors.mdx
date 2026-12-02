@@ -4,7 +4,7 @@ description: Error response format and status codes
 icon: "code"
 ---
 
-Every error response follows the same format. Parse it once, handle it everywhere.
+Gateway errors follow this format. The Cloud API returns a shorter one.
 
 ## Response format
 
@@ -256,4 +256,4 @@ Wait for the number of seconds in `Retry-After`. Do not retry in a tight loop. S
 
 This means the AI provider (Anthropic, OpenAI, etc.) had an error. Check the provider's status page. This is not a Takumo issue.
 
-<Tip>Always include the `x-aegis-request-id` response header value when contacting support. It maps directly to the audit trail and helps us diagnose the issue quickly.</Tip>
+<Tip>Always include the `x-aegis-request-id` response header value when contacting support. It identifies the request in the gateway access log.</Tip>

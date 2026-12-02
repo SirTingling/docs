@@ -108,7 +108,7 @@ For simpler setups, you can use a Vault token directly. The token must have read
 
 ## Health check
 
-The HashiCorp Vault integration uses a custom health check (not the generic catalog runner). Takumo authenticates with the provided credentials and attempts to list secrets at the configured mount path. A successful response confirms:
+The health check calls Vault's sys/health endpoint and confirms the server is reachable, initialized and unsealed. (not the generic catalog runner). Takumo authenticates with the provided credentials and attempts to list secrets at the configured mount path. A successful response confirms:
 
 - The Vault server is reachable
 - The credentials are valid

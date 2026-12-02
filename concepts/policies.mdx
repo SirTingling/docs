@@ -30,7 +30,7 @@ Four modes. Pick the one that matches your risk tolerance.
 
 The pull request check fails and Takumo posts a comment that says the pull request is blocked and lists the policy and rule that matched, with the files and lines. Use this for findings that must not merge.
 
-A Block policy never passes a pull request that Takumo did not fully check. If Takumo hits an error or can't read the whole pull request, the check fails. See [When a check can't finish](#when-a-check-cant-finish).
+With the default setting, a Block policy fails a pull request that Takumo could not fully check. If Takumo hits an error or can't read the whole pull request, the check fails. See [When a check can't finish](#when-a-check-cant-finish).
 
 ### Warn
 
@@ -48,33 +48,33 @@ The check summary reads "N matches listed (not enforced)". Notices appear on the
 
 ### Monitor
 
-Monitor behaves the same as Notify. Takumo lists the matches in the PR comment and as notices on the check. The check still passes, no alert is sent and nothing is recorded as a violation.
+Monitor lists matches in the pull request comment but records no violation. It behaves the same as Notify.
 
 Use this when rolling out a new policy. Watch what it matches before deciding whether to warn or block.
 
 ## Default detection patterns
 
-Aegis Shield detects the most common secret types in outbound AI requests:
+Aegis Shield detects these secret types in outbound AI requests:
 
 - AWS access keys and secret keys
 - Database connection strings (PostgreSQL, MySQL, MongoDB, Redis)
-- Stripe API keys and webhook secrets
+- Stripe API keys
 - GitHub personal access tokens
 - JWT tokens
-- Private keys (RSA, EC, OpenSSH, PGP)
+- Private keys (RSA, EC, OpenSSH)
 - Generic patterns (`password`, `secret`, `api_key` in variable names)
 
-These are detected secrets, not a guarantee that every secret is found. Policies do not change what Aegis Shield detects.
+These are the detected secret types. Some formats are not detected. Policies do not change what Aegis Shield detects.
 
 ## Custom policies
 
 Create your own policies in the dashboard under **Policies** in the sidebar. The wizard offers policy templates and lets you set the rules, enforcement mode and scope.
 
-Secret rules read the lines a pull request adds, in every changed file. When GitHub does not send the change for a large file, Takumo reads the whole file at the pull request head instead. A secret in `src/app.ts` fails the check, and a harmless file that only has a secret-sounding name, such as `.env.example` or `src/secretary.ts`, passes. Lines the pull request removes are not read, because removing a secret does not leak one. Findings name the detected category and the line, never the value.
+Secret rules read the lines a pull request adds in the files Takumo can read, up to 3,000 files. When GitHub does not send the change for a large file, Takumo reads the whole file at the pull request head instead. A secret in `src/app.ts` fails the check, and a harmless file that only has a secret-sounding name, such as `.env.example` or `src/secretary.ts`, passes. Lines the pull request removes are not read, because removing a secret does not leak one. Findings name the detected category and the line, never the value.
 
 Secret content checks need Takumo's content scanner, the Sentinel service. Where the scanner does not run, for example a self-hosted install that has not deployed `sentinel-service` or an environment where it is scaled to zero, a Block secret rule cannot finish and follows the **When a check can't finish** setting. A warn secret rule does not fail the check, and a run where it could not read a file does not resolve violations that earlier pushes recorded.
 
-These are detected secrets, not every secret. Takumo scans with the Sentinel secret rule, which is the Aegis Shield detector plus patterns for quoted assignments such as `password = "..."`. Some formats are not detected yet. An unquoted value in a `.env` file, such as `DB_PASSWORD=...` or an `OPENAI_API_KEY=sk-proj-...` line, is not flagged today, while a quoted assignment in code, such as `const password = "..."`, is.
+These are detected secrets, and some formats are not detected. Takumo scans with the Sentinel secret rule, which is the Aegis Shield detector plus patterns for quoted assignments such as `password = "..."`. Some formats are not detected yet. An unquoted value in a `.env` file, such as `DB_PASSWORD=...` or an `OPENAI_API_KEY=sk-proj-...` line, is not flagged today, while a quoted assignment in code, such as `const password = "..."`, is.
 
 Dependency rules match on lock file changes only. License rules never match, because license lists are not checked against real licenses yet. The OWASP Top 10, SOC 2 Baseline, PCI DSS, License Compliance and Supply Chain Health templates are not available yet, because CVE, license and package health checks do not run. See [Security Policies](/dashboard/rules) for the criteria and their current behavior.
 
@@ -96,7 +96,7 @@ Takumo can hit an error, or find a pull request it can't fully read. That happen
 - a changed file is too large for the provider to return its changes, Takumo can't read it from the pull request head, and a secret rule applies to it
 - the content scanner is unavailable
 
-A check that did not finish is never reported as passed. You choose what it does:
+A check that did not finish is not reported as a clean pass on GitHub. You choose what it does:
 
 | Setting | Result |
 |---------|--------|
@@ -131,16 +131,14 @@ Create them in the dashboard or directly from the extension:
   "pattern": { "type": "regex", "value": "eval\\(" },
   "severity": "critical",
   "category": "security",
-  "message": "eval() is dangerous — use a safer alternative",
+  "message": "eval() is dangerous. Use a safer alternative",
   "fixSuggestion": "Use JSON.parse() for data or Function() for dynamic code"
 }
 ```
 
-Rules sync automatically to all team members' daemons when published.
-
 <CardGroup cols={2}>
   <Card title="Create Rules in Editor" icon="pencil-ruler" href="/studio/custom-rules">
-    Select code and create a rule from it
+    Write rules for the extension
   </Card>
   <Card title="Manage Rules in Dashboard" icon="pencil-ruler" href="/dashboard/rules">
     Full rule lifecycle management
@@ -149,7 +147,7 @@ Rules sync automatically to all team members' daemons when published.
 
 ## Org extension policies
 
-Organizations can enforce extension settings across all team members. This is useful for compliance:
+The Cloud API serves organization extension settings to the extension. They are set in organization metadata. There is no dashboard page for them.
 
 | Setting | What it controls |
 |---------|-----------------|
@@ -157,8 +155,6 @@ Organizations can enforce extension settings across all team members. This is us
 | **Blocked settings** | Settings members cannot change at all |
 | **Compliance mode** | Enforces a minimum set of security settings |
 | **Minimum version** | Requires a specific extension version or newer |
-
-Forced settings show a lock indicator in the extension's side panel. Members see the setting value but can't change it.
 
 ## Policy scope
 
@@ -190,4 +186,4 @@ A common pattern for introducing a new policy:
 3. Switch to **Warn** mode. Pull requests show a warning but are not blocked.
 4. After another week with no complaints, switch to **Block** mode.
 
-This takes about two weeks. You get data at every step. No surprises.
+This takes about two weeks.

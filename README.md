@@ -9,9 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.takumo.io">docs.takumo.io</a> ·
-  <a href="https://cloud.takumo.io/dashboard">Dashboard</a> ·
-  <a href="https://takumo.io">takumo.io</a>
+  <a href="https://docs.takumo.io">docs.takumo.io</a> |  <a href="https://cloud.takumo.io/dashboard">Dashboard</a> |  <a href="https://takumo.io">takumo.io</a>
 </p>
 
 ---
@@ -22,26 +20,26 @@ This repo powers [docs.takumo.io](https://docs.takumo.io), built on [Mintlify](h
 
 You paste code into an AI tool. That code has your database password, your API keys, your production credentials. Now the AI has them too.
 
-Takumo fixes this. Secrets are tokenized before they leave your machine. When the AI responds, tokens are swapped back to real values. The AI never sees your actual credentials.
+Takumo fixes this. Detected secrets are replaced with tokens before the request reaches the AI provider. When the AI responds, tokens are swapped back.
 
-**Aegis Shield** — Outbound protection. Scans your code, finds secrets, replaces them with tokens. Sends safe code to AI. Restores real values in the response.
+**Aegis Shield**: Outbound protection. Scans your code, finds secrets, replaces detected secrets with tokens. Sends the tokenized code to AI. Restores real values in the response.
 
-**Sentinel** — Inbound validation. Scans AI-generated code for security vulnerabilities, license violations, and deprecated patterns. Dashboard scanning available, standalone API coming.
+**Sentinel**: Inbound validation. Scans AI-generated code for injection patterns, detected secrets, license notices and deprecated patterns.
 
 ## Documentation sections
 
 | Section | Pages | What you'll find |
 |---------|-------|------------------|
-| [Get Started](https://docs.takumo.io/introduction) | 5 | Introduction, quickstart, installation, authentication, first request |
-| [Concepts](https://docs.takumo.io/concepts/how-it-works) | 5 | How it works, Aegis Shield, Sentinel, security model, policies |
-| [Dashboard](https://docs.takumo.io/dashboard/overview) | 8 | API keys, fleet management, team members, audit log, security, billing |
-| [Deployment](https://docs.takumo.io/deployment/overview) | 5 | SaaS setup, on-prem Kubernetes, configuration reference, monitoring |
-| [AI Tools](https://docs.takumo.io/ai-tools/overview) | 7 | Cursor, Copilot, Continue.dev, Windsurf, Claude Code, generic setup |
-| [CLI](https://docs.takumo.io/cli/overview) | 4 | `scan`, `tokenize`, `shield` commands |
-| [API](https://docs.takumo.io/api/overview) | 8 | Sessions, tokenize, rehydrate, authentication, errors, rate limits, webhooks |
-| [Reference](https://docs.takumo.io/patterns/supported) | 6 | Supported patterns, plan comparison, error codes, FAQ, troubleshooting, changelog |
+| [Documentation](https://docs.takumo.io/introduction) | 22 | Introduction, quickstart, concepts, patterns, reference |
+| [Studio](https://docs.takumo.io/studio/overview) | 13 | The VS Code extension and its daemon |
+| [Dashboard](https://docs.takumo.io/dashboard/overview) | 29 | Policies, rules, members, audit log, billing, settings |
+| [Integrations](https://docs.takumo.io/integrations/overview) | 21 | Source control, messaging, issue trackers, streaming destinations |
+| [Deployment](https://docs.takumo.io/deployment/overview) | 11 | SaaS setup, on-prem Kubernetes, configuration, monitoring |
+| [CLI](https://docs.takumo.io/cli/overview) | 4 | The `scan`, `tokenize` and `shield` commands |
+| [AI Tools](https://docs.takumo.io/ai-tools/overview) | 7 | Cursor, Copilot, Continue, Windsurf, Claude Code |
+| [API](https://docs.takumo.io/api/overview) | 24 | Authentication, scan, policies, rules, webhooks, errors, rate limits |
 
-48 pages total across 6 navigation tabs.
+131 pages across 8 navigation tabs.
 
 ## Local preview
 

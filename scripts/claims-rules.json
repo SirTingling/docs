@@ -1,20 +1,290 @@
 {
   "version": 1,
   "description": "Deny and allow list for public wording (TAK-150, U6 D3 and D4). Read by scripts/check-claims.mjs. WEB and CLOUD vendor this file byte for byte with claims-rules.sha256.",
-  "scan": { "pages": "**/*.mdx", "extra": ["README.md"], "skipDirs": ["scripts", "node_modules"] },
+  "scan": {
+    "pages": "**/*.mdx",
+    "extra": [
+      "README.md"
+    ],
+    "skipDirs": [
+      "scripts",
+      "node_modules"
+    ]
+  },
   "rules": [
-    { "id": "nosql-injection", "kind": "regex", "pattern": "nosql[^.\\n]{0,40}injection|injection[^.\\n]{0,40}nosql", "flags": "i", "why": "No NoSQL injection rule exists (G2)." },
-    { "id": "license-incompatible", "kind": "regex", "pattern": "license-incompatible|incompatible dependenc", "flags": "i", "why": "No dependency license check exists (G2, G9)." },
-    { "id": "known-open-source", "kind": "regex", "pattern": "known open source", "flags": "i", "why": "No snippet matcher exists (G1)." },
-    { "id": "all-secrets", "kind": "regex", "pattern": "\\b(all|every) secrets?\\b", "flags": "i", "why": "Only detected secrets are handled." },
-    { "id": "never-without-detected", "kind": "without-nearby", "pattern": "\\bnever (leave|leaves|left|reach|reaches|see|sees)\\b", "flags": "i", "require": "detected", "words": 6, "why": "A never claim must say detected." },
-    { "id": "gaps", "kind": "regex", "pattern": "\\b(zero|no) gaps\\b|zero-knowledge", "flags": "i", "why": "Four open detection gaps exist (TAK-148, TAK-149, TAK-157)." },
-    { "id": "numeric-claim", "kind": "regex", "pattern": "[0-9][0-9,.]*\\+|[0-9.]+%", "flags": "", "why": "A number is a claim: exempt it by an exact allow entry with a reason (no trailing word boundary, R1 C1)." },
-    { "id": "undetected-category-near-list", "kind": "near-heading", "pattern": "\\b(PGP|GitLab token|private IPs?|internal hostnames?|Azure|Plaid|Square|Vercel|Terraform)\\b", "flags": "", "heading": "^#{1,6}\\s.*(detect|pattern|categor|support)", "lines": 3, "why": "No such detector exists (G10)." },
-    { "id": "pii", "kind": "regex", "pattern": "\\bPII\\b.*(Shield|tokeni|secret)|(Shield|tokeni|secret).*\\bPII\\b", "flags": "i", "why": "No PII pattern exists (G10)." },
-    { "id": "verb-active", "kind": "without-nearby", "pattern": "(tokeniz|strip|replac|swap|protect|remov)\\w* (your |all |every )?secrets", "flags": "i", "require": "detected", "words": 4, "why": "Verb rule (R1 M2): the object is detected secrets." },
-    { "id": "verb-passive", "kind": "without-nearby", "pattern": "secrets (are|get|is) (tokeni|strip|replac|swap|protect|remov)\\w*", "flags": "i", "require": "detected", "words": 4, "why": "Verb rule (R1 M2), passive form." },
-    { "id": "dash-connector", "kind": "regex", "pattern": "\\u2014|\\u2013|\\u00b7|&mdash;|&ndash;|&middot;", "flags": "i", "why": "House style: no em dash, en dash or middle dot connectors (D6)." }
+    {
+      "id": "nosql-injection",
+      "kind": "regex",
+      "pattern": "nosql[^.\\n]{0,40}injection|injection[^.\\n]{0,40}nosql",
+      "flags": "i",
+      "why": "No NoSQL injection rule exists (G2)."
+    },
+    {
+      "id": "license-incompatible",
+      "kind": "regex",
+      "pattern": "license-incompatible|incompatible dependenc",
+      "flags": "i",
+      "why": "No dependency license check exists (G2, G9)."
+    },
+    {
+      "id": "known-open-source",
+      "kind": "regex",
+      "pattern": "known open source",
+      "flags": "i",
+      "why": "No snippet matcher exists (G1)."
+    },
+    {
+      "id": "all-secrets",
+      "kind": "regex",
+      "pattern": "\\b(all|every) secrets?\\b",
+      "flags": "i",
+      "why": "Only detected secrets are handled."
+    },
+    {
+      "id": "never-without-detected",
+      "kind": "without-nearby",
+      "pattern": "\\bnever (leave|leaves|left|reach|reaches|see|sees)\\b",
+      "flags": "i",
+      "require": "detected",
+      "words": 6,
+      "why": "A never claim must say detected."
+    },
+    {
+      "id": "gaps",
+      "kind": "regex",
+      "pattern": "\\b(zero|no) gaps\\b|zero-knowledge",
+      "flags": "i",
+      "why": "Four open detection gaps exist (TAK-148, TAK-149, TAK-157)."
+    },
+    {
+      "id": "numeric-claim",
+      "kind": "regex",
+      "pattern": "[0-9][0-9,.]*\\+|[0-9.]+%",
+      "flags": "",
+      "why": "A number is a claim: exempt it by an exact allow entry with a reason (no trailing word boundary, R1 C1)."
+    },
+    {
+      "id": "undetected-category-near-list",
+      "kind": "near-heading",
+      "pattern": "\\b(PGP|GitLab token|private IPs?|internal hostnames?|Azure|Plaid|Square|Vercel|Terraform)\\b",
+      "flags": "",
+      "heading": "^#{1,6}\\s.*(detect|pattern|categor|support)",
+      "lines": 3,
+      "why": "No such detector exists (G10)."
+    },
+    {
+      "id": "pii",
+      "kind": "regex",
+      "pattern": "\\bPII\\b.*(Shield|tokeni|secret)|(Shield|tokeni|secret).*\\bPII\\b",
+      "flags": "i",
+      "why": "No PII pattern exists (G10)."
+    },
+    {
+      "id": "verb-active",
+      "kind": "without-nearby",
+      "pattern": "(tokeniz|strip|replac|swap|protect|remov)\\w* (your |all |every )?secrets",
+      "flags": "i",
+      "require": "detected",
+      "words": 4,
+      "why": "Verb rule (R1 M2): the object is detected secrets."
+    },
+    {
+      "id": "verb-passive",
+      "kind": "without-nearby",
+      "pattern": "secrets (are|get|is) (tokeni|strip|replac|swap|protect|remov)\\w*",
+      "flags": "i",
+      "require": "detected",
+      "words": 4,
+      "why": "Verb rule (R1 M2), passive form."
+    },
+    {
+      "id": "dash-connector",
+      "kind": "regex",
+      "pattern": "\\u2014|\\u2013|\\u00b7|&mdash;|&ndash;|&middot;",
+      "flags": "i",
+      "why": "House style: no em dash, en dash or middle dot connectors (D6)."
+    }
   ],
-  "allow": []
+  "allow": [
+    {
+      "file": "deployment/brain.mdx",
+      "text": "| **Indexer** | 3 replicas default. Scale with repo count: add replicas for 100+ repos. HPA on CPU or custom `brain_index_queue_depth` metric. |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| `LOG_SAMPLE_RATE` | `log.sampleRate` | `1.0` | Log sampling rate for INFO/DEBUG (0.0 to 1.0, WARN/ERROR always 100%) |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "Most charts include HPA configuration. The scale-down policy is consistent across all charts (25% per minute, 5-minute stabilization window). Scale-up allows 100% per 30 seconds or 4 pods per 60 seconds. However, each service has different replica counts and CPU targets tuned for its workload:",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Gateway (Aegis Shield) | 2 | 10 | 70% | 80% |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Coordinator | 2 | 10 | 70% | 80% |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Stream Ingest | 2 | 10 | 70% | 80% |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Stream Router | 2 | 20 | 70% | 80% |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Vault Service | 2 | 10 | 70% | 80% |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Sentinel Service | 2 | 10 | 60% | - |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Brain Indexer | 3 | 20 | 60% | - |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Brain Embedding | 4 | 12 | 60% | - |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/configuration.mdx",
+      "text": "| Brain Query | 4 | 16 | 70% | - |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/monitoring.mdx",
+      "text": "| `HighErrorRate` | critical | 5xx error rate exceeds 5% for 5 minutes |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/monitoring.mdx",
+      "text": "| `AegisUpstreamErrorRate` | critical | Per-provider error rate exceeds 10% for 5 minutes |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/monitoring.mdx",
+      "text": "| `HighRateLimitRejections` | warning | Rate limit rejection rate exceeds 10% for 5 minutes |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/onprem.mdx",
+      "text": "| Kubernetes | 1.27+ |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "deployment/onprem.mdx",
+      "text": "| PostgreSQL | 15+ (or Neon Postgres) |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "installation.mdx",
+      "text": "- **Extension:** VS Code 1.85+, Cursor, or any VS Code-compatible editor. macOS (Intel/Apple Silicon), Linux (x64/arm64), or Windows (x64).",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "integrations/gitlab-ci.mdx",
+      "text": "- **GitLab 13.0+**: Requires GitLab 13.0 or later for full CI API support.",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `stripe-live-key` | Stripe Live API Key | `sk_live_`, `pk_live_`, or `rk_live_` + 24+ alphanumeric | `KEY` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `stripe-test-key` | Stripe Test API Key | `sk_test_`, `pk_test_`, or `rk_test_` + 24+ alphanumeric | `KEY` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `github-token` | GitHub Token | `ghp_`, `gho_`, `ghu_`, `ghs_`, or `ghr_` + 30+ alphanumeric | `TOKEN` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `npm-token` | NPM Token | `npm_` + 36+ alphanumeric | `TOKEN` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `slack-token` | Slack Token | `xoxb-`, `xoxp-`, `xoxs-`, or `xoxa-` + 24+ alphanumeric | `TOKEN` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `bearer-token-header` | Bearer Token in Header | `\"Bearer <token>\"` with 20+ character token | `TOKEN` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `basic-auth-header` | Basic Auth in Header | `\"Basic <base64>\"` with 10+ character payload | `SECRET` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `github-fine-grained-token` | GitHub Fine-grained Token | `github_pat_` + 36+ alphanumeric or underscore | `TOKEN` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `anthropic-api-key` | Anthropic API Key | `sk-ant-` + 32+ characters | `KEY` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `openai-api-key` | OpenAI API Key | `sk-proj-`, `sk-svcacct-`, or `sk-admin-` + 20+ characters, or the legacy `sk-` form | `KEY` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    },
+    {
+      "file": "patterns/supported.mdx",
+      "text": "| `google-api-key` | Google API Key | `AIza` + 35+ characters | `KEY` |",
+      "rule": "numeric-claim",
+      "reason": "technical specification, version floor, threshold or pattern length; not a capability claim"
+    }
+  ]
 }

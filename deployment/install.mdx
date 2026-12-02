@@ -1,10 +1,10 @@
 ---
 title: Install
-description: Install the whole self-hosted Takumo stack with one chart and one script
+description: Install the self-hosted Takumo stack with one chart and one script
 icon: "download"
 ---
 
-The `takumo-onprem` chart installs the self-hosted stack as one Helm release: the dashboard, the gateway, the coordinator, the Sentinel content scanner, the vault and Brain. It ships `install.sh`, which installs the `takumo-rtb` license agent first as its own release, creates every Secret from files you name, runs a preflight check, installs the chart and then runs `helm test`.
+The `takumo-onprem` chart installs the self-hosted stack as one Helm release: the dashboard, the gateway, the coordinator, the Sentinel content scanner, the vault and Brain. It ships `install.sh`, which installs the `takumo-rtb` license agent first as its own release, creates the Secrets from files you name, runs a preflight check, installs the chart and then runs `helm test`.
 
 This page is the way to install. The per-chart steps in [On-Premises](/deployment/onprem) and [Self-Hosted Dashboard](/deployment/self-hosted-dashboard) stay available for installs that need a chart on its own.
 
@@ -50,7 +50,7 @@ Set one of these in your values file:
   kubectl create secret tls <your-tls-secret> -n takumo --cert=tls.crt --key=tls.key
   ```
 
-<Warning>The dashboard's NetworkPolicy admits traffic only from the namespace named `ingress-nginx`. If your ingress controller runs in another namespace and your CNI enforces NetworkPolicy, requests time out.</Warning>
+<Warning>The dashboard's NetworkPolicy admits the ingress controller only from a namespace named `ingress-nginx`. If your ingress controller runs in another namespace and your CNI enforces NetworkPolicy, requests time out.</Warning>
 
 ## Prepare the files
 
@@ -203,7 +203,7 @@ The first two commands run on a machine with internet access. Everything after t
     bash takumo-onprem/install.sh bundle --arch amd64 --deploy-token-file deploy-token.txt --org <workspace-id>
     ```
 
-    It pulls every image the chart can run, the stream stack included, and writes `takumo-bundle-amd64.tar` with the images, the chart, `install.sh` and `MANIFEST.sha256`. If `cr.takumo.io` refuses the pull, the command stops with `not entitled` and names the plan and the deploy token as what to check.
+    It pulls the images the chart runs and writes `takumo-bundle-ARCH.tar` with a `MANIFEST.sha256`. If `cr.takumo.io` refuses the pull, the command stops with `not entitled` and names the plan and the deploy token as what to check.
 
     Copy `takumo-bundle-amd64.tar`, the `takumo-onprem` folder and your files into your network.
   </Step>
@@ -395,14 +395,14 @@ Every `FILE` flag takes a path, and `install.sh` never accepts a secret value. E
 | `bundle` | `--arch arm64` or `--arch amd64`, `--out DIR`, `--deploy-token-file FILE` with `--org ID`, `--source REGISTRY`, `--source-user USER` with `--source-token-file FILE` | Writes `takumo-bundle-ARCH.tar` for one architecture |
 | `load` | `--bundle FILE`, `--registry REG`, `--pull-registry REG`, `--registry-user USER` with `--registry-password-file FILE`, `--insecure` (plain HTTP, or no certificate checks), `--out DIR` | Verifies the bundle, pushes it to your registry, and writes `registry-values.yaml` and `registry-agent-values.yaml` |
 
-`install.sh` creates and replaces Secrets with `kubectl create` and `kubectl replace`, never `kubectl apply`, so no copy of a Secret lands in the `last-applied-configuration` annotation.
+`install.sh` writes Kubernetes Secrets with `kubectl create` and `kubectl replace`, not `kubectl apply`, so no copy of a Secret lands in the `last-applied-configuration` annotation.
 
 ## The gateway
 
 The chart exposes only the dashboard through the Ingress. The gateway is the `aegis-gateway` Service on port 8080 inside the cluster. Expose it the way you expose internal services, or forward a port to test it. See [Deploy the gateway](/deployment/onprem#deployment) for the port-forward tip.
 
 - On a fresh install the coordinator requires the `gateway:proxy` scope on every Takumo API key used through the gateway (`gatewayScope.require` is `true`). An upgrade keeps the value the install already has. See [Require the gateway scope](/deployment/onprem#require-the-gateway-scope).
-- The gateway replaces detected secrets in a request with tokens before it calls the provider. It does not block the request.
+- The gateway replaces detected secrets in a request with tokens before it calls the provider. A request is refused only if a detected secret cannot be tokenized.
 - The gateway trusts only public certificate authorities. A provider endpoint set with `aegis-shield.providers.anthropicUrl` or `aegis-shield.providers.openaiUrl` behind a private CA does not work yet. Each URL must be `https`, or plain `http` to `localhost` or `127.0.0.1`.
 
 ### Send a first request
@@ -439,7 +439,7 @@ curl -sS http://127.0.0.1:8080/v1/messages \
   -d '{"model":"claude-sonnet-4-5","max_tokens":64,"messages":[{"role":"user","content":"Store this key: AKIAIOSFODNN7EXAMPLE and reply ok"}]}'
 ```
 
-The answer is Anthropic's usual message. Before the gateway called Anthropic, it replaced the key with a token such as `__TAKUMO_v1_KEY_1a5d44a2dca1__`, so the provider receives the token and never the key.
+The answer is Anthropic's usual message. ..., so the provider receives the token in place of the key.
 
 ## Linkerd
 

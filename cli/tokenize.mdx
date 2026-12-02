@@ -6,7 +6,7 @@ icon: "lock"
 
 # tokenize
 
-Shows what your code looks like after secrets are replaced with tokens. Useful for previewing before you copy-paste to AI manually.
+Shows what your code looks like after detected secrets are replaced with tokens. Useful for previewing before you copy-paste to AI manually.
 
 ## Usage
 
@@ -26,7 +26,7 @@ export const config = {
     poolSize: 10
   },
   stripe: {
-    secretKey: "sk_test_EXAMPLEKEY123456",
+    secretKey: "sk_test_abc123EXAMPLEabc123EXAMPLE456",
     webhookSecret: "whsec_EXAMPLEHOOK123"
   }
 };
@@ -43,45 +43,42 @@ takumo-aegis tokenize ./config.ts
 ```
 Tokenized 3 secrets:
 
-  DATABASE_URL    →  __TAKUMO_v1_CONN_a1b2c3d4__
-  STRIPE_KEY      →  __TAKUMO_v1_KEY_e5f6g7h8__
-  WEBHOOK_SECRET  →  __TAKUMO_v1_SECRET_i9j0k1l2__
+  DATABASE_URL    →  __TAKUMO_v1_CONN_22c14f311a60__
+  STRIPE_KEY      →  __TAKUMO_v1_KEY_b52b3f536dd9__
+  WEBHOOK_SECRET  →  __TAKUMO_v1_SECRET_237da56c4221__
 
 ---
 
 export const config = {
   database: {
-    url: "__TAKUMO_v1_CONN_a1b2c3d4__",
+    url: "__TAKUMO_v1_CONN_22c14f311a60__",
     poolSize: 10
   },
   stripe: {
-    secretKey: "__TAKUMO_v1_KEY_e5f6g7h8__",
-    webhookSecret: "__TAKUMO_v1_SECRET_i9j0k1l2__"
+    secretKey: "__TAKUMO_v1_KEY_b52b3f536dd9__",
+    webhookSecret: "__TAKUMO_v1_SECRET_237da56c4221__"
   }
 };
 ```
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `--output, -o <file>` | Write to file instead of stdout |
-| `--quiet, -q` | Only output the code, no summary |
+The command takes one file, or `-` for standard input, and writes the tokenized copy to standard output.
 
 ## Save to file
 
 ```bash
-takumo-aegis tokenize ./config.ts -o ./config.tokenized.ts
+takumo-aegis tokenize ./config.ts > ./config.tokenized.ts
 ```
 
 ## Pipe to clipboard
 
 ```bash
 # macOS
-takumo-aegis tokenize ./config.ts -q | pbcopy
+takumo-aegis tokenize ./config.ts | pbcopy
 
 # Linux
-takumo-aegis tokenize ./config.ts -q | xclip -selection clipboard
+takumo-aegis tokenize ./config.ts | xclip -selection clipboard
 ```
 
 ## When to use this
@@ -90,4 +87,4 @@ takumo-aegis tokenize ./config.ts -q | xclip -selection clipboard
 - **Debugging**: See exactly what tokens are generated
 - **Sharing**: Send code to someone without exposing secrets
 
-For automated workflows, use [`shield`](/cli/shield) instead.
+To write `.shielded` copies of several files, use [`shield`](/cli/shield).

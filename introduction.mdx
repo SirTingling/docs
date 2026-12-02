@@ -16,26 +16,26 @@ Takumo fixes both directions.
 // Your code (example values)
 const config = {
   db: "postgres://admin:supersecret@prod.internal:5432/app",
-  stripe: "sk_test_abc123EXAMPLE",
+  stripe: "sk_test_abc123EXAMPLEabc123EXAMPLE",
   aws: "AKIAIOSFODNN7EXAMPLE"
 };
 
 // What Claude sees
 const config = {
-  db: "__TAKUMO_v1_CONN_a1b2c3__",
-  stripe: "__TAKUMO_v1_KEY_d4e5f6__",
-  aws: "__TAKUMO_v1_KEY_g7h8i9__"
+  db: "__TAKUMO_v1_CONN_3c086f596b4a__",
+  stripe: "__TAKUMO_v1_KEY_2ba6411b25ce__",
+  aws: "__TAKUMO_v1_KEY_396baba875ce__"
 };
 
 // What you get back (secrets restored)
 const config = {
   db: "postgres://admin:supersecret@prod.internal:5432/app",
-  stripe: "sk_test_abc123EXAMPLE",
+  stripe: "sk_test_abc123EXAMPLEabc123EXAMPLE",
   aws: "AKIAIOSFODNN7EXAMPLE"
 };
 ```
 
-No config. No setup. Your secrets stay on your machine.
+No config. No setup. Detected secrets are replaced with tokens before the request reaches the AI provider.
 
 ---
 
@@ -43,10 +43,10 @@ No config. No setup. Your secrets stay on your machine.
 
 <CardGroup cols={2}>
   <Card title="Aegis Shield" icon="shield" href="/concepts/aegis-shield">
-    **Outbound.** Tokenizes secrets before they reach AI. Deterministic, reversible, zero-knowledge.
+    **Outbound.** Tokenizes detected secrets before they reach AI. Deterministic and reversible.
   </Card>
   <Card title="Sentinel" icon="eye" href="/concepts/sentinel">
-    **Inbound.** Validates AI-generated code before it reaches your codebase. Security scanning, license compliance, custom rules.
+    **Inbound.** Validates AI-generated code before it reaches your codebase. Security scanning, license notice checks, custom rules.
   </Card>
 </CardGroup>
 
@@ -56,7 +56,7 @@ No config. No setup. Your secrets stay on your machine.
 
 <CardGroup cols={2}>
   <Card title="Studio" icon="monitor" href="/studio/overview">
-    VS Code and Cursor extension. Real-time scanning, secret detection, AI transforms, Brain intelligence, all inside your editor.
+    VS Code and Cursor extension. Scanning, secret detection and AI transforms inside your editor.
   </Card>
   <Card title="Dashboard" icon="server" href="/dashboard/overview">
     Manage API keys, monitor detections, configure policies, view audit logs, and control your organization at cloud.takumo.io.
@@ -65,7 +65,7 @@ No config. No setup. Your secrets stay on your machine.
     Rust proxy that sits between your AI tools and providers. Tokenizes outbound secrets, validates inbound code.
   </Card>
   <Card title="Brain" icon="brain" href="/concepts/brain">
-    Code intelligence layer. Indexes your repos, finds relevant functions, detects patterns, maps architecture boundaries.
+    Code intelligence layer. Coming soon on Takumo Cloud.
   </Card>
 </CardGroup>
 
@@ -75,13 +75,12 @@ No config. No setup. Your secrets stay on your machine.
 
 | Type | Examples |
 |------|----------|
-| Cloud | AWS access keys, GCP service accounts, Azure connection strings |
-| Payments | Stripe secret/publishable keys, webhook secrets |
+| Cloud | AWS access keys and secret keys, private keys in GCP service account files |
+| Payments | Stripe secret and publishable keys |
 | Databases | PostgreSQL, MySQL, MongoDB, Redis connection URIs |
-| Auth | JWTs, bearer tokens, session secrets, OAuth tokens |
-| Dev tools | GitHub PATs, GitLab tokens, npm tokens, Slack tokens |
-| Crypto | RSA/EC/OpenSSH private keys, PGP keys |
-| Infra | Internal hostnames (`*.internal`), private IPs, localhost URLs |
+| Auth | JWTs, bearer and basic auth headers, tokens assigned to variables such as auth_token |
+| Dev tools | GitHub PATs, fine-grained GitHub tokens, npm tokens, Slack tokens |
+| Crypto | RSA, EC and OpenSSH private keys |
 | Generic | Any value assigned to `password`, `secret`, `api_key`, etc. |
 | Security | SQL injection, XSS, command injection, insecure crypto (Sentinel) |
 
@@ -91,15 +90,7 @@ Full list at [Supported Patterns](/patterns/supported).
 
 ## Integrations
 
-Works with the tools you already use.
-
-| Category | Tools |
-|----------|-------|
-| Editors | VS Code, Cursor, Windsurf, any VS Code-compatible editor |
-| AI tools | Claude, Copilot, Continue, Windsurf, Claude Code |
-| Source control | GitHub, GitLab, Bitbucket |
-| Communication | Slack |
-| Project management | Jira |
+See [Integrations](/integrations/overview) for source control, messaging and issue trackers, and [AI Tools](/ai-tools/overview) for the AI tools Takumo supports.
 
 ---
 

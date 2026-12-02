@@ -23,7 +23,7 @@ helm install takumo-monitoring prometheus-community/kube-prometheus-stack \
   --set grafana.sidecar.dashboards.searchNamespace=ALL
 ```
 
-The `--version 72.6.2` pin is deliberate: it is the kube-prometheus-stack version Takumo's own monitoring chart depends on. Newer releases exist. Move to one only after checking its upgrade notes. `--create-namespace` creates the `takumo` namespace if it doesn't exist yet and does nothing if it does. The two `NilUsesHelmValues=false` flags make Prometheus pick up every ServiceMonitor and PrometheusRule, not only those labelled with this release. `searchNamespace=ALL` lets the Grafana sidecar load dashboard ConfigMaps from any namespace. If the cluster already has the Prometheus Operator CRDs (for example from an earlier install), Helm 4 stops with a CRD `conflict occurred while applying object` error; add `--skip-crds` to the install. If you already run Prometheus Operator, skip this step and make sure its selectors match the Takumo resources, or set `serviceMonitor.additionalLabels` to the labels it selects.
+The `--version` pin keeps the install repeatable. Takumo's own monitoring chart depends on kube-prometheus-stack 92.16.2. Newer releases exist. Move to one only after checking its upgrade notes. `--create-namespace` creates the `takumo` namespace if it doesn't exist yet and does nothing if it does. The two `NilUsesHelmValues=false` flags make Prometheus pick up every ServiceMonitor and PrometheusRule, not only those labelled with this release. `searchNamespace=ALL` lets the Grafana sidecar load dashboard ConfigMaps from any namespace. If the cluster already has the Prometheus Operator CRDs (for example from an earlier install), Helm 4 stops with a CRD `conflict occurred while applying object` error; add `--skip-crds` to the install. If you already run Prometheus Operator, skip this step and make sure its selectors match the Takumo resources, or set `serviceMonitor.additionalLabels` to the labels it selects.
 
 ## Enabling metrics collection
 
@@ -186,7 +186,7 @@ helm upgrade aegis-shield takumo/aegis-shield \
 
 ## Tuning alert thresholds
 
-All thresholds are configurable via Helm values:
+Most thresholds are configurable via Helm values:
 
 ```yaml
 alerting:

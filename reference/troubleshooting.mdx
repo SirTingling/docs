@@ -81,9 +81,9 @@ Takumo detects specific patterns. If your secret doesn't match a known pattern, 
 </Accordion>
 
 <Accordion title="High latency on first request">
-Normal. The first request in a session performs key exchange and vault initialization. This adds 50-200ms depending on network conditions.
+Normal. The first request in a session performs key exchange and vault initialization, which adds a little time.
 
-Subsequent requests add approximately 3ms. If every request is slow, check your network path to the gateway. For on-prem, ensure the gateway and coordinator are in the same cluster or region.
+If every request is slow, check your network path to the gateway. For on-prem, ensure the gateway and coordinator are in the same cluster or region.
 </Accordion>
 
 <Accordion title="Connection refused">
@@ -104,7 +104,6 @@ curl -v https://gateway.takumo.io/health
 </Accordion>
 
 <Accordion title="Gateway not appearing in fleet">
-<Warning>Registering a self-hosted gateway with a join key is not yet available, so a self-hosted gateway does not appear on the **Fleet** page. Contact Takumo support at [support@takumo.io](mailto:support@takumo.io) to set up on-prem access.</Warning>
 
 The gateway needs a valid join key to register with the coordinator.
 
@@ -114,7 +113,7 @@ The gateway needs a valid join key to register with the coordinator.
 - Can the gateway reach the coordinator's gRPC endpoint? The gateway initiates the connection.
 - Check gateway logs for connection errors: `kubectl logs -n takumo deployment/aegis-gateway`.
 - Verify the coordinator's gRPC port (default: 9090) is accessible from the gateway's network.
-- If your CNI enforces NetworkPolicy, the gateway chart's own policy blocks egress on 9090. See [Network requirements](/deployment/onprem#network-requirements).
+- If your CNI enforces NetworkPolicy, the gateway chart's NetworkPolicy allows egress on 9090 only to the coordinator in the namespace set by `connector.coordinatorNamespace` (default `takumo`). See [Network requirements](/deployment/onprem#network-requirements).
 </Accordion>
 
 ## Extension (Studio)
@@ -151,7 +150,7 @@ The extension can't reach the daemon.
 <Accordion title="Scans not appearing">
 **Check these:**
 1. Is the extension enabled? Check `takumo.enabled` in settings.
-2. Is the file type supported? Takumo scans 10+ file types. Check the output channel for "skipping" messages.
+2. Is the file type supported? Takumo scans a fixed list of file types. Check the output channel for "skipping" messages.
 3. Is on-save scanning enabled? Check `takumo.scan.onSave` in settings.
 4. Is the daemon running? Check the status bar.
 5. Try a manual scan: **Takumo: Scan Current File** from the command palette.
